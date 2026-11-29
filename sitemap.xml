@@ -2,12 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.pingitnow.co/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://www.pingitnow.co/support/</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -18,6 +18,21 @@
   <url>
     <loc>https://www.pingitnow.co/delete-account/</loc>
     <lastmod>2026-11-12</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://www.pingitnow.co/terms-of-use/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://www.pingitnow.co/payment-terms/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://www.pingitnow.co/cancellation/</loc>
+    <lastmod>2026-11-29</lastmod>
     <priority>0.4</priority>
   </url>
 </urlset>
