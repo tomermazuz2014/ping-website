@@ -1,0 +1,162 @@
+{
+  "source": "PING Staging business_categories",
+  "sourceRef": "fecmxobnvnwgfsjnvmdb",
+  "exportedAt": "2026-11-29",
+  "categories": [
+    {
+      "slug": "tan",
+      "title": "שיזוף",
+      "image": "img/catalog/tan.jpg"
+    },
+    {
+      "slug": "face",
+      "title": "טיפולי פנים",
+      "image": "img/catalog/face.jpg"
+    },
+    {
+      "slug": "cosmetics",
+      "title": "קוסמטיקה",
+      "image": "img/catalog/cosmetics.jpg"
+    },
+    {
+      "slug": "nails",
+      "title": "ציפורניים",
+      "image": "img/catalog/nails.jpg"
+    },
+    {
+      "slug": "brows",
+      "title": "גבות וריסים",
+      "image": "img/catalog/brows.jpg"
+    },
+    {
+      "slug": "hair",
+      "title": "שיער ומספרות",
+      "image": "img/catalog/hair.jpg"
+    },
+    {
+      "slug": "massage",
+      "title": "עיסויים",
+      "image": "img/catalog/massage.jpg"
+    },
+    {
+      "slug": "spa",
+      "title": "ספא",
+      "image": "img/catalog/spa.jpg"
+    },
+    {
+      "slug": "pilates",
+      "title": "פילאטיס",
+      "image": "img/catalog/pilates.jpg"
+    },
+    {
+      "slug": "fitness",
+      "title": "כושר ואימונים",
+      "image": "img/catalog/fitness.jpg"
+    },
+    {
+      "slug": "body",
+      "title": "טיפולי גוף",
+      "image": "img/catalog/body.jpg"
+    },
+    {
+      "slug": "makeup",
+      "title": "איפור",
+      "image": "img/catalog/makeup.jpg"
+    },
+    {
+      "slug": "health",
+      "title": "בריאות",
+      "image": "img/catalog/health.jpg"
+    },
+    {
+      "slug": "aesthetic",
+      "title": "טיפולים אסתטיים",
+      "image": "img/catalog/aesthetic.jpg"
+    },
+    {
+      "slug": "complementary",
+      "title": "טיפולים משלימים",
+      "image": "img/catalog/complementary.jpg"
+    },
+    {
+      "slug": "removal",
+      "title": "הסרת שיער",
+      "image": "img/catalog/hair-removal.jpg"
+    },
+    {
+      "slug": "laser",
+      "title": "לייזר",
+      "image": "img/catalog/laser.jpg"
+    },
+    {
+      "slug": "beauty",
+      "title": "יופי",
+      "image": "img/catalog/beauty.jpg"
+    },
+    {
+      "slug": "other",
+      "title": "אחר",
+      "image": "img/catalog/other.jpg"
+    },
+    {
+      "slug": "mortgage-advice",
+      "title": "ייעוץ משכנתא",
+      "image": "img/catalog/mortgage-advice.jpg"
+    },
+    {
+      "slug": "legal-services",
+      "title": "עורך דין",
+      "image": "img/catalog/legal-services.jpg"
+    },
+    {
+      "slug": "medical-care",
+      "title": "רפואה",
+      "image": "img/catalog/medical-care.jpg"
+    },
+    {
+      "slug": "chiropractic",
+      "title": "כירופרקט",
+      "image": "img/catalog/chiropractic.jpg"
+    },
+    {
+      "slug": "private-tutoring",
+      "title": "מורה פרטי",
+      "image": "img/catalog/private-tutoring.jpg"
+    },
+    {
+      "slug": "kids-entertainment",
+      "title": "הפעלה לילדים",
+      "image": "img/catalog/kids-entertainment.jpg"
+    },
+    {
+      "slug": "babysitting",
+      "title": "בייביסיטר",
+      "image": "img/catalog/babysitting.jpg"
+    },
+    {
+      "slug": "plumbing",
+      "title": "אינסטלטור",
+      "image": "img/catalog/plumbing.jpg"
+    },
+    {
+      "slug": "locksmith",
+      "title": "מנעולן",
+      "image": "img/catalog/locksmith.jpg"
+    },
+    {
+      "slug": "handyman",
+      "title": "הנדימן",
+      "image": "img/catalog/handyman.jpg"
+    },
+    {
+      "slug": "home-cleaning",
+      "title": "ניקוי הבית",
+      "image": "img/catalog/home-cleaning.jpg"
+    },
+    {
+      "slug": "dog-walking",
+      "title": "דוג ווקר",
+      "image": "img/catalog/dog-walking.jpg"
+    }
+  ]
+}
