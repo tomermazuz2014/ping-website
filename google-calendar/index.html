@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>חיבור יומן Google - Ping</title>
+  <meta name="description" content="איך PING מתחבר ליומן Google: מה נכתב ליומן, מה נקרא ממנו, אילו הרשאות נדרשות ואיך מנתקים.">
+  <link rel="canonical" href="https://www.pingitnow.co/google-calendar/">
+  <link rel="icon" type="image/png" sizes="192x192" href="/app/icons/Icon-192.png">
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --heading: #0f2747;
+      --border: #e5e7eb;
+      --link: #0b57d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      direction: rtl;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Noto Sans Hebrew", "Heebo", "Assistant", Arial, sans-serif;
+      line-height: 1.75;
+      text-align: right;
+    }
+    article, li, p { overflow-wrap: anywhere; }
+    code { word-break: break-all; }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 12px 32px;
+    }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .lang-note {
+      margin: 0 0 16px;
+      padding: 10px 12px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+    }
+    #en {
+      direction: ltr;
+      text-align: left;
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 2px solid var(--border);
+    }
+    #en ul, #en ol { padding-left: 22px; padding-right: 0; }
+    #en h1, #en h2, #en h3 { text-align: left; }
+    h1, h2, h3 {
+      margin: 0 0 12px;
+      line-height: 1.4;
+      color: var(--heading);
+      text-align: right;
+    }
+    h1 {
+      font-size: clamp(1.55rem, 5vw, 2rem);
+      border-bottom: 2px solid #dbeafe;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: clamp(1.25rem, 4.4vw, 1.55rem);
+      margin-top: 28px;
+    }
+    p { margin: 0 0 12px; font-size: 1rem; }
+    ul, ol { margin: 0 0 16px; padding: 0 1.15rem 0 0; }
+    li { margin-bottom: 8px; }
+    a { color: var(--link); }
+    table { border-collapse: collapse; width: 100%; margin: 0 0 16px; font-size: 0.95rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; vertical-align: top; text-align: right; }
+    #en th, #en td { text-align: left; }
+    th { background: #f8fafc; }
+    @media (min-width: 768px) {
+      main { padding: 32px 24px 48px; }
+      article { padding: 30px 34px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <h1>חיבור יומן Google ל-PING</h1>
+      <p>עדכון אחרון: 30.11.2026</p>
+      <p class="lang-note" dir="ltr" style="text-align:left"><a href="#en">English version below</a> &middot; <span dir="rtl">גרסה באנגלית בהמשך העמוד</span></p>
+      <p>PING (פינג) היא אפליקציה לקביעת תורים: לקוחות מוצאים עסקים וקובעים תורים, ועסקים מנהלים יומן, לקוחות ותזכורות. באפליקציית PING ללקוחות ובאפליקציית PING לעסקים אפשר לחבר יומן Google, כדי שהתורים יופיעו ביומן שאתם כבר משתמשים בו. החיבור הוא רשות, ואפשר לנתק אותו בכל רגע.</p>
+
+      <h2>מה החיבור נותן</h2>
+      <ul>
+        <li><strong>ללקוחות:</strong> כל תור שקבעתם ב-PING מופיע ביומן Google שבחרתם, ומתעדכן אוטומטית כשהתור מוזז או מבוטל - גם אם קבעתם אותו דרך העוזר החכם של PING.</li>
+        <li><strong>לעסקים ולאנשי צוות:</strong> תורי העסק (או התורים שלכם בעסק) מופיעים ביומן Google שבחרתם ומתעדכנים אוטומטית. בנוסף, לפי בחירתכם, "חסימת זמנים מיומן Google": אירועים תפוסים ביומן הזה חוסמים את אותן שעות לקביעת תורים ב-PING, כך שלקוח לא יוכל לקבוע תור בזמן שכבר תפוס אצלכם.</li>
+      </ul>
+
+      <h2>איך מחברים</h2>
+      <ol>
+        <li>באפליקציית PING ללקוחות: פרופיל &larr; "יומן Google". באפליקציית PING לעסקים: עוד &larr; "יומן Google של העסק" או "יומן Google שלי".</li>
+        <li>לוחצים "חיבור יומן Google" ובוחרים את חשבון Google. Google מציג מסך הרשאות שמפרט בדיוק מה PING מבקש; החיבור נוצר רק לאחר אישורכם.</li>
+        <li>בוחרים לאיזה יומן בחשבון PING יכתוב את התורים (היומן הראשי או כל יומן אחר שיש לכם הרשאת כתיבה אליו).</li>
+        <li>זהו. מעכשיו התורים מסתנכרנים מהשרת של PING, גם כשהאפליקציה סגורה. בעלי עסקים יכולים להדליק בנוסף את "חסימת זמנים מיומן Google".</li>
+      </ol>
+
+      <h2>אילו הרשאות PING מבקש, ולמה</h2>
+      <table>
+        <tr><th>הרשאה</th><th>למה היא נדרשת</th></tr>
+        <tr>
+          <td><code>https://www.googleapis.com/auth/calendar.events</code><br>"הצגה ועריכה של אירועים בכל היומנים שלך"</td>
+          <td>כדי ליצור, לעדכן ולמחוק את האירועים של התורים ביומן שבחרתם, וכדי לקרוא ממנו את שעות האירועים התפוסים כשחסימת הזמנים פעילה (עסקים בלבד). PING נוגע רק ביומן שבחרתם, ומשנה או מוחק רק אירועים שהוא עצמו יצר.</td>
+        </tr>
+        <tr>
+          <td><code>https://www.googleapis.com/auth/calendar.calendarlist.readonly</code><br>"הצגת רשימת היומנים שאליהם נרשמת"</td>
+          <td>כדי להציג לכם את רשימת היומנים בחשבון ולאפשר לבחור את היומן המתאים, וכדי לוודא שליומן שנבחר יש הרשאת כתיבה. נקראים רק שמות היומנים ורמת הגישה שלכם אליהם.</td>
+        </tr>
+      </table>
+      <p>PING אינו מבקש גישה ל-Gmail, לאנשי הקשר, ל-Drive או לכל שירות אחר של Google.</p>
+
+      <h2>מה PING קורא, כותב ושומר</h2>
+      <ul>
+        <li><strong>כותב:</strong> אירוע לכל תור, עם שם השירות, שם העסק (ללקוח) או שם הלקוח (לעסק), השעה וכתובת העסק.</li>
+        <li><strong>קורא (רק כשחסימת הזמנים פעילה, עסקים ואנשי צוות בלבד):</strong> שעות ההתחלה והסיום של אירועים תפוסים ביומן שנבחר. כותרות, תיאורים, משתתפים ומיקומים של האירועים האלה אינם נשמרים. אירועים המסומנים "פנוי" ואירועים של יום שלם אינם חוסמים זמנים.</li>
+        <li><strong>שומר:</strong> כתובת חשבון Google, היומן שנבחר, אסימון גישה מוצפן בכספת השרת (לעולם לא במכשיר), אסימון סנכרון, ומזהי האירועים שיצר. הפירוט המלא בסעיף 9 של <a href="https://www.pingitnow.co/privacy-policy/">מדיניות הפרטיות</a>.</li>
+      </ul>
+
+      <h2>סנכרון מתמשך</h2>
+      <p>הסנכרון רץ בשרתי PING: תור שנקבע, מוזז או מבוטל נכתב ליומן תוך דקות, בלי לפתוח את האפליקציה. כשחסימת הזמנים פעילה, PING בודק את היומן אחת לכמה דקות (או מקבל התראה מ-Google על שינוי) ומעדכן את הזמינות ב-PING בהתאם. אם ההרשאה של Google פגה או בוטלה, האפליקציה תציג "נדרש חיבור מחדש".</p>
+
+      <h2>ניתוק</h2>
+      <p>באותו מסך שבו חיברתם לוחצים "ניתוק". PING מפסיק מיד לגשת ליומן, מוחק את כל נתוני יומן Google שברשותו ומבטל את ההרשאה אצל Google. האירועים שכבר נוצרו ביומן שלכם נשארים בו. אפשר גם לבטל את ההרשאה ישירות בחשבון Google בכתובת <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+      <h2>שאלות</h2>
+      <p>לכל שאלה על החיבור: <a href="mailto:tomermazuz2014@gmail.com">tomermazuz2014@gmail.com</a>. השימוש של PING במידע מ-Google כפוף ל-<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, לרבות דרישות השימוש המוגבל (Limited Use).</p>
+
+      <section id="en" lang="en">
+      <h1>Connecting Google Calendar to PING</h1>
+      <p>Last updated: 30.11.2026</p>
+      <p>PING is an appointment-booking app: customers find businesses and book appointments, and businesses manage their calendar, clients and reminders. In the PING app for customers and in the PING Business app you can connect a Google Calendar, so that your appointments appear in the calendar you already use. The connection is optional and can be disconnected at any time.</p>
+
+      <h2>What the connection does</h2>
+      <ul>
+        <li><strong>For customers:</strong> every appointment you book in PING appears in the Google Calendar you chose and is updated automatically when the appointment is rescheduled or cancelled &mdash; including appointments booked through PING's assistant.</li>
+        <li><strong>For businesses and staff members:</strong> the business's appointments (or your own appointments at the business) appear in the Google Calendar you chose and are updated automatically. Optionally, "Block times from Google Calendar": busy events in that calendar block the same hours for booking in PING, so a customer cannot book a time you are already busy.</li>
+      </ul>
+
+      <h2>How to connect</h2>
+      <ol>
+        <li>In the PING app for customers: Profile &rarr; "Google Calendar". In the PING Business app: More &rarr; "Business Google Calendar" or "My Google Calendar".</li>
+        <li>Tap "Connect Google Calendar" and choose your Google account. Google shows a permissions screen listing exactly what PING requests; the connection is created only after you approve.</li>
+        <li>Choose which calendar in your account PING should write appointments to (your primary calendar or any other calendar you can write to).</li>
+        <li>Done. From now on appointments sync from PING's servers, even when the app is closed. Business owners can additionally turn on "Block times from Google Calendar".</li>
+      </ol>
+
+      <h2>Which permissions PING requests, and why</h2>
+      <table>
+        <tr><th>Permission (scope)</th><th>Why it is needed</th></tr>
+        <tr>
+          <td><code>https://www.googleapis.com/auth/calendar.events</code><br>"View and edit events on all your calendars"</td>
+          <td>To create, update and delete the appointment events in the calendar you chose, and to read the times of busy events from it when time blocking is on (businesses only). PING touches only the calendar you chose, and modifies or deletes only events it created itself.</td>
+        </tr>
+        <tr>
+          <td><code>https://www.googleapis.com/auth/calendar.calendarlist.readonly</code><br>"See the list of Google calendars you're subscribed to"</td>
+          <td>To show you the list of calendars in your account so you can pick the right one, and to confirm that the chosen calendar is writable. Only calendar names and your access level are read.</td>
+        </tr>
+      </table>
+      <p>PING does not request access to Gmail, Contacts, Drive or any other Google service.</p>
+
+      <h2>What PING reads, writes and stores</h2>
+      <ul>
+        <li><strong>Writes:</strong> one event per appointment, with the service name, the business name (for customers) or the customer's name (for businesses), the time and the business address.</li>
+        <li><strong>Reads (only while time blocking is on, businesses and staff only):</strong> the start and end times of busy events in the chosen calendar. Titles, descriptions, attendees and locations of those events are not stored. Events marked "free" and all-day events do not block times.</li>
+        <li><strong>Stores:</strong> the Google account email, the chosen calendar, an access token encrypted in the server vault (never on the device), a sync token, and the identifiers of the events it created. Full details in section 9 of the <a href="https://www.pingitnow.co/privacy-policy/">privacy policy</a>.</li>
+      </ul>
+
+      <h2>Continuous sync</h2>
+      <p>Syncing runs on PING's servers: an appointment that is booked, rescheduled or cancelled is written to the calendar within minutes, without opening the app. While time blocking is on, PING checks the calendar every few minutes (or receives a change notification from Google) and updates availability in PING accordingly. If the Google authorization expires or is revoked, the app shows "Reconnect required".</p>
+
+      <h2>Disconnecting</h2>
+      <p>On the same screen where you connected, tap "Disconnect". PING immediately stops accessing the calendar, deletes all Google Calendar data it holds and revokes its authorization with Google. Events already created in your calendar remain there. You can also revoke the authorization directly in your Google account at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+      <h2>Questions</h2>
+      <p>For any question about the connection: <a href="mailto:tomermazuz2014@gmail.com">tomermazuz2014@gmail.com</a>. PING's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>
