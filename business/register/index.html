@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הרשמת עסק ל־PING</title>
+<meta name="description" content="פתחו את העסק שלכם ב־PING והתחילו לנהל תורים באפליקציית העסקים.">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="stylesheet" href="registration.css">
+<script src="registration.js" defer></script>
+</head>
+<body>
+<header class="header"><a class="brand" href="/" aria-label="PING, דף הבית">PING<span>.</span></a><a href="https://biz.pingitnow.co/">כבר רשומים? התחברות</a></header>
+<main>
+<section class="intro">
+<p class="product">PING Business</p>
+<h1>העסק שלכם<br>מתחיל כאן<span>.</span></h1>
+<p>ממלאים את פרטי העסק, מאמתים את המספר וממשיכים לאפליקציית PING Business.</p>
+</section>
+<section class="card" aria-labelledby="form-title">
+<form id="registration">
+<h2 id="form-title">פרטי העסק</h2>
+<div class="grid">
+<label>שם מלא<input name="owner" required minlength="2" maxlength="100" autocomplete="name"></label>
+<label>שם העסק<input name="business" required minlength="2" maxlength="120" autocomplete="organization"></label>
+<label class="wide">כתובת העסק<input name="address" required minlength="3" maxlength="240" autocomplete="street-address"></label>
+<label>מספר טלפון<input name="phone" type="tel" required dir="ltr" autocomplete="tel" maxlength="24" placeholder="050-000-0000"></label>
+<label>אימייל <small>לא חובה</small><input name="email" type="email" dir="ltr" maxlength="254" autocomplete="email"></label>
+<label>אינסטגרם<input name="instagram" required dir="ltr" maxlength="120" placeholder="@yourbusiness"></label>
+<label>קטגוריה<select name="category" required><option value="">טוענים קטגוריות…</option></select></label>
+<label class="wide">שירותים<textarea name="services" required rows="3" maxlength="2200" placeholder="שם שירות בכל שורה"></textarea></label>
+</div>
+<p class="legal">פרטי ההרשמה יישמרו בהתאם ל<a href="/privacy-policy/">מדיניות הפרטיות</a>.</p>
+<button id="send" type="submit" disabled>שליחת קוד אימות</button>
+</form>
+<form id="verification" hidden>
+<h2>אימות מספר הטלפון</h2>
+<p>הזינו את הקוד שקיבלתם ב־SMS.</p>
+<label>קוד אימות<input id="code" dir="ltr" required inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}"></label>
+<button id="confirm" type="submit">אימות ויצירת העסק</button>
+<button id="back" type="button" class="secondary">חזרה לפרטים</button>
+</form>
+<div id="success" hidden tabindex="-1">
+<h2 id="success-title">העסק שלכם מוכן!</h2>
+<p id="success-message">תודה שנרשמתם ל־PING. התחברו עם המספר שאימתתם כדי לפתוח את העסק.</p>
+<a class="button" href="https://biz.pingitnow.co/">כניסה לעסק דרך הדפדפן</a>
+<p><a id="open-business">פתיחת PING Business באפליקציה</a> · <a href="https://apps.apple.com/il/app/ping-business/id6757667186?l=he">הורדה מ־App Store</a></p>
+<div id="email-link" hidden>
+<p>כדי שתוכלו להתחבר גם באימייל, אשרו אותו באמצעות קישור שיישלח לכתובת שהזנתם.</p>
+<button type="button" id="send-email">שליחת קישור לאימות האימייל</button>
+</div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+</section>
+</main>
+</body>
+</html>
