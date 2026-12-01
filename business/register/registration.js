@@ -9,16 +9,19 @@
   const back = document.querySelector('#back');
   const code = document.querySelector('#code');
   const category = form.elements.category;
+  const emailLink = document.querySelector('#email-link');
+  const sendEmail = document.querySelector('#send-email');
+  let loginEmail;
   let registration;
   let accessToken;
   let requestId = crypto.randomUUID();
 
-  async function call(path, {body, token} = {}) {
+  async function call(path, {body, token, method = body ? 'POST' : 'GET'} = {}) {
     const headers = {apikey: key};
     if (token) headers.Authorization = 'Bearer ' + token;
     if (body) headers['Content-Type'] = 'application/json';
     const response = await fetch(api + path, {
-      method: body ? 'POST' : 'GET', headers,
+      method, headers,
       body: body ? JSON.stringify(body) : undefined,
       cache: 'no-store',
     });
@@ -52,6 +55,25 @@
       send.disabled = !rows.length;
     })
     .catch(() => { status.textContent = 'לא הצלחנו לטעון את הקטגוריות. נסו לרענן את העמוד.'; });
+
+  sendEmail.addEventListener('click', async () => {
+    if (!loginEmail || !accessToken || sendEmail.disabled) return;
+    sendEmail.disabled = true;
+    status.textContent = '';
+    try {
+      // Update the existing phone account. Never create an email account here.
+      await call('/auth/v1/user', {
+        method: 'PUT', token: accessToken, body: {email: loginEmail},
+      });
+      status.textContent = 'בקשת האימות נשלחה. בדקו את האימייל ואשרו את הקישור.';
+      emailLink.hidden = true;
+      accessToken = undefined;
+      loginEmail = undefined;
+    } catch {
+      status.textContent = 'לא הצלחנו לבקש אימות לאימייל. אפשר עדיין להתחבר עם הטלפון.';
+      sendEmail.disabled = false;
+    }
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -99,7 +121,9 @@
         body: registration, token: accessToken,
       });
       if (typeof id !== 'string' || !id) throw new Error('missing_business');
-      accessToken = undefined;
+      loginEmail = registration.p_email;
+      emailLink.hidden = !loginEmail;
+      if (!loginEmail) accessToken = undefined;
       registration = undefined;
       form.reset();
       verification.hidden = true;
