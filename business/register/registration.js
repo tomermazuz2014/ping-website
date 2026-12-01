@@ -14,7 +14,30 @@
   let loginEmail;
   let registration;
   let accessToken;
-  let requestId = crypto.randomUUID();
+  const appScheme = new URL(api).hostname.startsWith('fecmxobnvnwgfsjnvmdb.')
+    ? 'ping-business-stagingsim-register' : 'ping-business';
+  const businessIdPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  const success = document.querySelector('#success');
+
+  function showBusiness(id) {
+    document.querySelector('#open-business').href =
+      appScheme + '://business/registration?id=' + encodeURIComponent(id);
+    form.hidden = true;
+    verification.hidden = true;
+    success.hidden = false;
+    success.focus();
+  }
+
+  const businessFromSms = new URLSearchParams(location.hash.slice(1)).get('open');
+  if (businessFromSms && businessIdPattern.test(businessFromSms)) {
+    document.querySelector('#success-title').textContent = 'פתיחת העסק ב־PING';
+    document.querySelector('#success-message').textContent =
+      'פתחו את PING Business והתחברו עם המספר שאימתתם בהרשמה.';
+    showBusiness(businessFromSms);
+    return;
+  }
+
+  const requestId = crypto.randomUUID();
 
   async function call(path, {body, token, method = body ? 'POST' : 'GET'} = {}) {
     const headers = {apikey: key};
@@ -117,21 +140,21 @@
         code.disabled = true;
         back.hidden = true;
       }
-      const id = await call('/rest/v1/rpc/register_business_from_web', {
+      const {id, sms} = await call('/functions/v1/register-business-from-web', {
         body: registration, token: accessToken,
       });
-      if (typeof id !== 'string' || !id) throw new Error('missing_business');
+      if (typeof id !== 'string' || !businessIdPattern.test(id)) {
+        throw new Error('missing_business');
+      }
       loginEmail = registration.p_email;
       emailLink.hidden = !loginEmail;
       if (!loginEmail) accessToken = undefined;
       registration = undefined;
       form.reset();
-      verification.hidden = true;
-      const success = document.querySelector('#success');
-      const openBusiness = document.querySelector('#open-business');
-      openBusiness.href = 'ping-business://business/registration?id=' + encodeURIComponent(id);
-      success.hidden = false;
-      success.focus();
+      showBusiness(id);
+      if (sms === 'failed' || sms === 'disabled' || sms === 'limit_reached') {
+        status.textContent = 'העסק נוצר. כרגע אי אפשר לשלוח הודעת אישור, אבל אפשר לפתוח את העסק מכאן.';
+      }
     } catch {
       status.textContent = accessToken
         ? 'המספר אומת, אבל העסק עדיין לא נוצר. לחצו שוב כדי לנסות.'
