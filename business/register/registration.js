@@ -128,6 +128,8 @@
       form.reset();
       verification.hidden = true;
       const success = document.querySelector('#success');
+      const openBusiness = document.querySelector('#open-business');
+      openBusiness.href = 'ping-business://business/registration?id=' + encodeURIComponent(id);
       success.hidden = false;
       success.focus();
     } catch {
