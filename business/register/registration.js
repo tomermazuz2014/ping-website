@@ -38,6 +38,11 @@
   }
 
   const requestId = crypto.randomUUID();
+  const servicePicker = PingServicePicker.create({
+    document, category,
+    loadCatalog: id => call('/rest/v1/service_catalog?select=id,name,default_duration_minutes&is_active=eq.true&category_id=eq.' +
+      encodeURIComponent(id) + '&order=sort_order,name'),
+  });
 
   async function call(path, {body, token, method = body ? 'POST' : 'GET'} = {}) {
     const headers = {apikey: key};
@@ -60,15 +65,12 @@
     const instagram = value('instagram')
       .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
       .replace(/^@/, '').replace(/\/$/, '');
-    const services = value('services').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const services = servicePicker.getItems();
     if (!/^\+9725[0-9]{8}$/.test(phone)) throw new Error('הזינו מספר סלולרי ישראלי תקין.');
     if (!/^[A-Za-z0-9._]{1,30}$/.test(instagram)) throw new Error('הזינו שם משתמש או קישור תקין לאינסטגרם.');
-    if (!services.length || services.length > 20 || services.some(s => s.length > 100)) {
-      throw new Error('הזינו עד 20 שמות שירותים, שירות אחד בכל שורה.');
-    }
     return {p_request_id: requestId, p_owner_name: value('owner'), p_business_name: value('business'),
       p_address: value('address'), p_phone: phone, p_email: value('email') || null,
-      p_instagram: instagram, p_category_id: value('category'), p_services: services};
+      p_instagram: instagram, p_category_id: value('category'), p_service_items: services};
   }
 
   call('/rest/v1/business_categories?select=id,title_he&is_active=eq.true&order=sort_order,id')
@@ -151,6 +153,7 @@
       if (!loginEmail) accessToken = undefined;
       registration = undefined;
       form.reset();
+      servicePicker.reset();
       showBusiness(id);
       if (sms === 'failed' || sms === 'disabled' || sms === 'limit_reached') {
         status.textContent = 'העסק נוצר. כרגע אי אפשר לשלוח הודעת אישור, אבל אפשר לפתוח את העסק מכאן.';
