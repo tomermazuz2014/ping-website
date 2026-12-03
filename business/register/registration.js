@@ -43,6 +43,10 @@
   }
 
   const requestId = crypto.randomUUID();
+  const addressPicker = PingAddressPicker.create({
+    document,
+    loadConfig: () => call('/functions/v1/registration-maps-config'),
+  });
   const servicePicker = PingServicePicker.create({
     document, category,
     loadCatalog: id => call('/rest/v1/service_catalog?select=id,name,default_duration_minutes&is_active=eq.true&category_id=eq.' +
@@ -118,7 +122,7 @@
     if (!/^\+9725[0-9]{8}$/.test(phone)) throw new Error('הזינו מספר סלולרי ישראלי תקין.');
     if (!/^[A-Za-z0-9._]{1,30}$/.test(instagram)) throw new Error('הזינו שם משתמש או קישור תקין לאינסטגרם.');
     return {p_request_id: requestId, p_owner_name: value('owner'), p_business_name: value('business'),
-      p_address: value('address'), p_phone: phone, p_email: value('email') || null,
+      p_address: addressPicker.getAddress(), p_phone: phone, p_email: value('email') || null,
       p_instagram: instagram, p_category_id: value('category'), p_service_items: services};
   }
 
@@ -223,6 +227,7 @@
       if (!loginEmail) accessToken = undefined;
       registration = undefined;
       form.reset();
+      addressPicker.reset();
       servicePicker.reset();
       showBusiness(id);
       if (sms === 'failed' || sms === 'disabled' || sms === 'limit_reached') {

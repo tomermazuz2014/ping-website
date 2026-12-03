@@ -6,9 +6,10 @@
 <title>הרשמת עסק ל־PING</title>
 <meta name="description" content="פתחו את העסק שלכם ב־PING והתחילו לנהל תורים באפליקציית העסקים.">
 <meta name="theme-color" content="#f6f4ef">
-<link rel="stylesheet" href="registration.css?v=20261203">
+<link rel="stylesheet" href="registration.css?v=20261203-address1">
 <script src="service-picker.js?v=20261203" defer></script>
-<script src="registration.js?v=20261203-otp2" defer></script>
+<script src="address-picker.js?v=20261203-address1" defer></script>
+<script src="registration.js?v=20261203-address1" defer></script>
 </head>
 <body>
 <header class="header"><a class="brand" href="/" aria-label="PING, דף הבית">PING<span>.</span></a><a href="https://biz.pingitnow.co/">כבר רשומים? התחברות</a></header>
@@ -24,7 +25,17 @@
 <div class="grid">
 <label>שם מלא<input name="owner" required minlength="2" maxlength="100" autocomplete="name"></label>
 <label>שם העסק<input name="business" required minlength="2" maxlength="120" autocomplete="organization"></label>
-<label class="wide">כתובת העסק<input name="address" required minlength="3" maxlength="240" autocomplete="street-address"></label>
+<div class="wide address-field" id="address-field">
+<label for="business-address">כתובת העסק</label>
+<input id="business-address" name="address" required minlength="3" maxlength="240" autocomplete="street-address" placeholder="רחוב, מספר בית ועיר" aria-describedby="address-help address-status">
+<div id="address-suggestions" class="address-suggestions" hidden>
+<ul id="address-options" role="listbox" aria-label="הצעות לכתובת העסק"></ul>
+<div class="maps-attribution" dir="ltr">Google Maps</div>
+</div>
+<label class="manual-address"><input id="manual-address" type="checkbox"> הזנה ידנית של הכתובת</label>
+<p id="address-help" class="help">הקלידו כתובת ובחרו הצעה, או הזינו רחוב, מספר בית ועיר ידנית.</p>
+<p id="address-status" class="help" role="status" aria-live="polite"></p>
+</div>
 <label>מספר טלפון<input name="phone" type="tel" required dir="ltr" autocomplete="tel" maxlength="24" placeholder="050-000-0000"></label>
 <label>אימייל <small>לא חובה</small><input name="email" type="email" dir="ltr" maxlength="254" autocomplete="email"></label>
 <label>אינסטגרם<input name="instagram" required dir="ltr" maxlength="120" placeholder="@yourbusiness"></label>
@@ -40,7 +51,8 @@
 <p class="help">לא מצאתם שירות? אפשר להוסיף שירות משלכם. ניתן לבחור עד 20 שירותים.</p>
 </fieldset>
 </div>
-<p class="legal">פרטי ההרשמה יישמרו בהתאם ל<a href="/privacy-policy/">מדיניות הפרטיות</a>.</p>
+<p class="legal">פרטי ההרשמה יישמרו בהתאם ל<a href="/privacy-policy/">מדיניות הפרטיות</a> ול<a href="/terms-of-use/">תנאי השימוש</a>.</p>
+<p id="maps-privacy" class="help" hidden>בחיפוש כתובת, הטקסט שהקלדתם נשלח ל־Google Maps בכפוף ל<a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener noreferrer">תנאי השירות</a> ול<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות של Google</a>. בהזנה ידנית החיפוש כבוי.</p>
 <button id="send" type="submit" disabled>שליחת קוד אימות</button>
 </form>
 <form id="verification" hidden>

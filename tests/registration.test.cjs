@@ -33,6 +33,7 @@ async function setup(overrides = {}) {
     url: 'https://www.pingitnow.co/business/register/', runScripts: 'outside-only',
   });
   const {window} = dom;
+  if (overrides.google) window.google = overrides.google;
   const calls = [];
   let now = Date.now();
   let timerId = 0;
@@ -48,6 +49,7 @@ async function setup(overrides = {}) {
     }
     let data;
     if (url.includes('/business_categories?')) data = [{id: categoryId, title_he: 'ציפורניים'}];
+    else if (url.endsWith('/registration-maps-config')) data = {enabled: false};
     else if (url.includes('/service_catalog?')) data = [{id: catalogId, name: 'לק ג׳ל', default_duration_minutes: 60}];
     else if (url.endsWith('/auth/v1/otp')) data = {};
     else if (url.endsWith('/auth/v1/verify')) data = {access_token: 'fixture-token'};
@@ -56,6 +58,7 @@ async function setup(overrides = {}) {
     return {ok: true, json: async () => data};
   };
   window.eval(fs.readFileSync(path.join(base, 'service-picker.js'), 'utf8'));
+  window.eval(fs.readFileSync(path.join(base, 'address-picker.js'), 'utf8'));
   if (overrides.pickerOnly) {
     window.document.querySelector('[name=category]').replaceChildren(
       new window.Option('Choose', ''), new window.Option('Category', categoryId));
@@ -108,6 +111,7 @@ test('catalog selection and custom priced services reach registration and preser
     await flush();
     const sent = JSON.parse(calls.find(c => c.url.endsWith('/register-business-from-web')).options.body);
     assert.equal(sent.p_services, undefined);
+    assert.equal(sent.p_address, 'Fixture Street 1');
     assert.deepEqual(sent.p_service_items, [
       {catalog_id: catalogId, name: 'לק ג׳ל', price: 125.5, duration_minutes: 60, is_free: false},
       {catalog_id: null, name: 'טיפול מיוחד', price: 80.99, duration_minutes: 45, is_free: false},
@@ -261,4 +265,38 @@ test('registration retry after verified phone reuses session and request ID with
     assert.equal(registrations[0].options.body, registrations[1].options.body);
     assert.equal(ctx.document.querySelector('#success').hidden, false);
   } finally { ctx.dom.window.close(); }
+});
+
+test('selected Google address reaches the same business registration payload as manual entry', async () => {
+  const selectedAddress = 'הרצל 12, תל אביב-יפו, ישראל';
+  const ctx = await setup({
+    fetch: async url => url.endsWith('/registration-maps-config')
+      ? {ok: true, json: async () => ({enabled: true, browserKey: 'AIza' + 'x'.repeat(35)})} : null,
+    google: {maps: {importLibrary: async () => ({
+      AutocompleteSessionToken: class {},
+      AutocompleteSuggestion: {fetchAutocompleteSuggestions: async () => ({suggestions: [{placePrediction: {
+        text: {toString: () => selectedAddress},
+        toPlace: () => ({formattedAddress: selectedAddress, fetchFields: async () => {}}),
+      }}]})},
+    })}},
+  });
+  try {
+    await selectCategory(ctx);
+    ctx.document.querySelector('#service-catalog input').click();
+    ctx.document.querySelector('.service-row input[type=number]').value = '125.50';
+    fillDetails(ctx);
+    const address = ctx.document.querySelector('[name=address]');
+    address.value = 'הרצל 12 תל אביב';
+    address.dispatchEvent(new ctx.window.Event('input'));
+    ctx.advance(500); await flush();
+    ctx.document.querySelector('.address-option').click(); await flush();
+    assert.equal(address.value, selectedAddress);
+    assert.equal(ctx.calls.filter(c => c.url.endsWith('/otp')).length, 0);
+    submit(ctx, '#registration'); await flush();
+    ctx.document.querySelector('#code').value = '123456';
+    submit(ctx, '#verification'); await flush();
+    const body = JSON.parse(ctx.calls.find(c => c.url.endsWith('/register-business-from-web')).options.body);
+    assert.equal(body.p_address, selectedAddress);
+    assert.equal(ctx.document.querySelector('#success').hidden, false);
+  } finally {ctx.dom.window.close();}
 });

@@ -43,5 +43,14 @@ button:disabled{opacity:.55;cursor:wait}
 .free-service{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;margin-top:12px}
 .add-service{margin-top:12px;border:1px dashed #5faea5;width:100%}
 .service-row input:disabled{opacity:.6}
+.address-field{position:relative;min-width:0}
+.address-suggestions{position:absolute;z-index:5;inset-inline:0;top:74px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 24px #19565020;overflow:hidden}
+#address-options{list-style:none;padding:0;margin:0;max-height:260px;overflow-y:auto}
+.address-option{padding:13px 14px;min-height:46px;cursor:pointer;border-bottom:1px solid #edf0ee;line-height:1.5;overflow-wrap:anywhere}
+.address-option:hover,.address-option[aria-selected=true]{background:#e8f7f4}
+.maps-attribution{padding:9px 14px;font-family:Arial,sans-serif;font-size:13px;text-align:end;color:#5f6368;background:#fff}
+.manual-address{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;font-weight:500;cursor:pointer}
+.manual-address input{appearance:auto;width:18px;height:18px;min-height:0;flex:none;margin:0;accent-color:var(--dark)}
+#address-status:empty{display:none}
 @media(max-width:740px){main{grid-template-columns:1fr;gap:8px}.intro{padding-block:12px}h1{margin-bottom:12px}}
 @media(max-width:420px){.grid,.service-catalog{grid-template-columns:1fr}}
