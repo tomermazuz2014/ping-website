@@ -300,3 +300,34 @@ test('selected Google address reaches the same business registration payload as 
     assert.equal(ctx.document.querySelector('#success').hidden, false);
   } finally {ctx.dom.window.close();}
 });
+
+test('Geoapify address and service prices reach business creation without additional location requests', async () => {
+  const selectedAddress = 'שדרות בן גוריון 17, חיפה, ישראל';
+  const ctx = await setup({fetch: async url => {
+    if (url.endsWith('/registration-maps-config')) return {ok: true, json: async () =>
+      ({enabled: true, provider: 'geoapify', browserKey: 'a'.repeat(32)})};
+    if (url.startsWith('https://api.geoapify.com/')) return {ok: true, json: async () =>
+      ({results: [{formatted: selectedAddress, country_code: 'il'}]})};
+    return null;
+  }});
+  try {
+    await selectCategory(ctx);
+    ctx.document.querySelector('#service-catalog input').click();
+    ctx.document.querySelector('.service-row input[type=number]').value = '125.50';
+    fillDetails(ctx);
+    const address = ctx.document.querySelector('[name=address]');
+    address.value = 'בן גוריון 17 חיפה'; address.dispatchEvent(new ctx.window.Event('input'));
+    ctx.advance(500); await flush();
+    ctx.document.querySelector('.address-option').click(); await flush();
+    assert.equal(address.value, selectedAddress);
+    assert.equal(ctx.calls.filter(c => c.url.endsWith('/otp')).length, 0);
+    submit(ctx, '#registration'); await flush();
+    ctx.document.querySelector('#code').value = '123456';
+    submit(ctx, '#verification'); await flush();
+    const body = JSON.parse(ctx.calls.find(c => c.url.endsWith('/register-business-from-web')).options.body);
+    assert.equal(body.p_address, selectedAddress);
+    assert.equal(body.p_service_items[0].price, 125.5);
+    assert.equal(ctx.calls.filter(c => c.url.startsWith('https://api.geoapify.com/')).length, 1);
+    assert.equal(ctx.document.querySelector('#success').hidden, false);
+  } finally {ctx.dom.window.close();}
+});
