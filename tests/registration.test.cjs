@@ -34,6 +34,12 @@ async function setup(overrides = {}) {
   });
   const {window} = dom;
   const calls = [];
+  let now = Date.now();
+  let timerId = 0;
+  const timers = new Map();
+  window.Date.now = () => now;
+  window.setTimeout = callback => { timers.set(++timerId, callback); return timerId; };
+  window.clearTimeout = id => timers.delete(id);
   window.fetch = async (url, options) => {
     calls.push({url, options});
     if (overrides.fetch) {
@@ -55,7 +61,11 @@ async function setup(overrides = {}) {
       new window.Option('Choose', ''), new window.Option('Category', categoryId));
   } else window.eval(fs.readFileSync(path.join(base, 'registration.js'), 'utf8'));
   await flush();
-  return {dom, window, document: window.document, calls};
+  return {dom, window, document: window.document, calls, advance: ms => {
+    now += ms;
+    const pending = [...timers.values()]; timers.clear();
+    pending.forEach(callback => callback());
+  }};
 }
 async function selectCategory(ctx) {
   const field = ctx.document.querySelector('[name=category]');
@@ -158,4 +168,97 @@ test('catalog errors offer retry and custom services instead of preventing regis
     ctx.document.querySelector('#add-service').click();
     assert.equal(ctx.document.querySelectorAll('.service-row').length, 1);
   } finally {ctx.dom.window.close();}
+});
+
+async function requestCode(ctx) {
+  await selectCategory(ctx);
+  ctx.document.querySelector('#service-catalog input').click();
+  ctx.document.querySelector('.service-row input[type=number]').value = '125.50';
+  fillDetails(ctx);
+  submit(ctx, '#registration');
+  await flush();
+}
+
+test('expired codes can be resent in place after cooldown without losing business details', async () => {
+  let expired = true;
+  const ctx = await setup({fetch: async url => url.endsWith('/verify') && expired
+    ? {ok: false, status: 403, json: async () => ({code: 'otp_expired'})} : null});
+  try {
+    await requestCode(ctx);
+    const {document, calls} = ctx;
+    assert.equal(document.querySelector('#verification-phone').textContent, '0500000000');
+    assert.equal(document.querySelector('#resend').disabled, true);
+    document.querySelector('#code').value = '123456';
+    submit(ctx, '#verification'); await flush();
+    assert.match(document.querySelector('#status').textContent, /פג תוקף/);
+    assert.equal(calls.filter(c => c.url.endsWith('/register-business-from-web')).length, 0);
+    ctx.advance(61000);
+    assert.equal(document.querySelector('#resend').disabled, false);
+    document.querySelector('#resend').click(); await flush();
+    assert.equal(document.querySelector('#code').value, '');
+    assert.equal(document.querySelector('#resend').disabled, true);
+    assert.equal(document.querySelector('[name=business]').value, 'Fixture Business');
+    assert.equal(calls.filter(c => c.url.endsWith('/otp')).length, 2);
+    expired = false;
+    document.querySelector('#code').value = '654321';
+    submit(ctx, '#verification'); await flush();
+    const sent = JSON.parse(calls.find(c => c.url.endsWith('/register-business-from-web')).options.body);
+    assert.equal(sent.p_business_name, 'Fixture Business');
+    assert.equal(sent.p_service_items[0].price, 125.5);
+    assert.equal(document.querySelector('#success').hidden, false);
+  } finally { ctx.dom.window.close(); }
+});
+
+test('verification accepts pasted whitespace and rejects malformed codes before contacting auth', async () => {
+  const ctx = await setup();
+  try {
+    await requestCode(ctx);
+    const code = ctx.document.querySelector('#code');
+    code.value = '12ab56'; submit(ctx, '#verification'); await flush();
+    assert.equal(ctx.calls.filter(c => c.url.endsWith('/verify')).length, 0);
+    const paste = new ctx.window.Event('paste', {cancelable: true});
+    Object.defineProperty(paste, 'clipboardData', {value: {getData: () => ' \u200f123 456\n'}});
+    code.dispatchEvent(paste);
+    assert.equal(code.value, '123456');
+    submit(ctx, '#verification'); await flush();
+    assert.equal(JSON.parse(ctx.calls.find(c => c.url.endsWith('/verify')).options.body).token, '123456');
+  } finally { ctx.dom.window.close(); }
+});
+
+test('resend rate limits preserve details and apply a new cooldown', async () => {
+  let requests = 0;
+  const ctx = await setup({fetch: async url => url.endsWith('/otp') && ++requests > 1
+    ? {ok: false, status: 429, json: async () => ({code: 'over_sms_send_rate_limit'})} : null});
+  try {
+    await requestCode(ctx); ctx.advance(61000);
+    ctx.document.querySelector('#resend').click(); await flush();
+    assert.match(ctx.document.querySelector('#status').textContent, /המתינו דקה/);
+    assert.equal(ctx.document.querySelector('#resend').disabled, true);
+    assert.equal(ctx.document.querySelector('#verification').hidden, false);
+    assert.equal(ctx.document.querySelector('[name=business]').value, 'Fixture Business');
+    assert.equal(ctx.document.querySelector('#confirm').disabled, false);
+  } finally { ctx.dom.window.close(); }
+});
+
+test('registration retry after verified phone reuses session and request ID without requesting another code', async () => {
+  let first = true;
+  const ctx = await setup({fetch: async url => {
+    if (url.endsWith('/register-business-from-web') && first) {
+      first = false; return {ok: false, status: 503, json: async () => ({})};
+    }
+    return null;
+  }});
+  try {
+    await requestCode(ctx);
+    ctx.document.querySelector('#code').value = '123456';
+    submit(ctx, '#verification'); await flush();
+    assert.match(ctx.document.querySelector('#status').textContent, /המספר אומת/);
+    assert.equal(ctx.document.querySelector('#resend').hidden, true);
+    submit(ctx, '#verification'); await flush();
+    assert.equal(ctx.calls.filter(c => c.url.endsWith('/verify')).length, 1);
+    const registrations = ctx.calls.filter(c => c.url.endsWith('/register-business-from-web'));
+    assert.equal(registrations.length, 2);
+    assert.equal(registrations[0].options.body, registrations[1].options.body);
+    assert.equal(ctx.document.querySelector('#success').hidden, false);
+  } finally { ctx.dom.window.close(); }
 });
