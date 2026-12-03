@@ -7,6 +7,7 @@
   const send = document.querySelector('#send');
   const confirm = document.querySelector('#confirm');
   const back = document.querySelector('#back');
+  const resend = document.querySelector('#resend');
   const code = document.querySelector('#code');
   const category = form.elements.category;
   const emailLink = document.querySelector('#email-link');
@@ -14,12 +15,16 @@
   let loginEmail;
   let registration;
   let accessToken;
+  let resendAt = 0;
+  let resendTimer;
+  let sendingCode = false;
   const appScheme = new URL(api).hostname.startsWith('fecmxobnvnwgfsjnvmdb.')
     ? 'ping-business-stagingsim-register' : 'ping-business';
   const businessIdPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
   const success = document.querySelector('#success');
 
   function showBusiness(id) {
+    clearTimeout(resendTimer);
     document.querySelector('#open-business').href =
       appScheme + '://business/registration?id=' + encodeURIComponent(id);
     form.hidden = true;
@@ -53,8 +58,52 @@
       body: body ? JSON.stringify(body) : undefined,
       cache: 'no-store',
     });
-    if (!response.ok) throw new Error('request_failed');
-    return response.json();
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error('request_failed');
+      error.status = response.status;
+      error.code = typeof data.code === 'string' ? data.code : data.error_code;
+      throw error;
+    }
+    return data;
+  }
+
+  function updateResend() {
+    clearTimeout(resendTimer);
+    const seconds = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
+    resend.disabled = sendingCode || !!accessToken || seconds > 0 || confirm.disabled;
+    resend.textContent = sendingCode ? 'שולחים קוד…' : seconds > 0
+      ? 'אפשר לשלוח קוד חדש בעוד ' + seconds + ' שניות' : 'שליחת קוד חדש';
+    if (seconds > 0) resendTimer = setTimeout(updateResend, 1000);
+  }
+
+  function normalizedCode(value) {
+    return value.normalize('NFKC').replace(/[\s\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
+  }
+  code.addEventListener('input', () => { code.value = normalizedCode(code.value); });
+  code.addEventListener('paste', event => {
+    const value = normalizedCode(event.clipboardData?.getData('text') || '');
+    if (/^[0-9]{6}$/.test(value)) { event.preventDefault(); code.value = value; }
+  });
+
+  async function sendCode() {
+    sendingCode = true;
+    updateResend();
+    try {
+      await call('/auth/v1/otp', {body: {phone: registration.p_phone, channel: 'sms', create_user: true}});
+      resendAt = Date.now() + 60000;
+      code.value = '';
+      document.querySelector('#verification-phone').textContent = '0' + registration.p_phone.slice(4);
+    } catch (error) {
+      if (error.status === 429) resendAt = Date.now() + 60000;
+      throw error;
+    } finally { sendingCode = false; updateResend(); }
+  }
+
+  function sendError(error) {
+    return error.status === 429
+      ? 'נשלחו כמה בקשות ברצף. המתינו דקה לפני בקשת קוד נוסף.'
+      : 'לא הצלחנו לשלוח קוד. הפרטים נשמרו בעמוד — נסו שוב בעוד רגע.';
   }
 
   function details() {
@@ -108,12 +157,25 @@
     catch (error) { status.textContent = error.message; return; }
     send.disabled = true;
     try {
-      await call('/auth/v1/otp', {body: {phone: registration.p_phone, channel: 'sms', create_user: true}});
+      await sendCode();
       form.hidden = true;
       verification.hidden = false;
       code.focus();
-    } catch { status.textContent = 'לא הצלחנו לשלוח קוד. נסו שוב בעוד רגע.'; }
+    } catch (error) { status.textContent = sendError(error); }
     finally { send.disabled = false; }
+  });
+
+  resend.addEventListener('click', async () => {
+    if (resend.disabled || !registration || accessToken || sendingCode) return;
+    confirm.disabled = true;
+    back.disabled = true;
+    status.textContent = '';
+    try {
+      await sendCode();
+      status.textContent = 'שלחנו קוד חדש. השתמשו בקוד האחרון שקיבלתם ב־SMS.';
+      code.focus();
+    } catch (error) { status.textContent = sendError(error); }
+    finally { confirm.disabled = false; back.disabled = false; updateResend(); }
   });
 
   back.addEventListener('click', () => {
@@ -127,13 +189,20 @@
 
   verification.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (confirm.disabled) return;
+    if (confirm.disabled || sendingCode || !registration) return;
+    const enteredCode = normalizedCode(code.value);
+    if (!accessToken && !/^[0-9]{6}$/.test(enteredCode)) {
+      status.textContent = 'הזינו קוד בן 6 ספרות.';
+      code.focus();
+      return;
+    }
     confirm.disabled = true;
+    updateResend();
     status.textContent = '';
     try {
       if (!accessToken) {
         const session = await call('/auth/v1/verify', {
-          body: {phone: registration.p_phone, token: code.value, type: 'sms'},
+          body: {phone: registration.p_phone, token: enteredCode, type: 'sms'},
         });
         if (!session.access_token) throw new Error('missing_session');
         accessToken = session.access_token;
@@ -141,6 +210,7 @@
         code.required = false;
         code.disabled = true;
         back.hidden = true;
+        resend.hidden = true;
       }
       const {id, sms} = await call('/functions/v1/register-business-from-web', {
         body: registration, token: accessToken,
@@ -158,10 +228,14 @@
       if (sms === 'failed' || sms === 'disabled' || sms === 'limit_reached') {
         status.textContent = 'העסק נוצר. כרגע אי אפשר לשלוח הודעת אישור, אבל אפשר לפתוח את העסק מכאן.';
       }
-    } catch {
+    } catch (error) {
       status.textContent = accessToken
         ? 'המספר אומת, אבל העסק עדיין לא נוצר. לחצו שוב כדי לנסות.'
-        : 'לא הצלחנו לאמת את הקוד. בדקו אותו או חזרו ובקשו קוד חדש.';
-    } finally { confirm.disabled = false; }
+        : error.code === 'otp_expired'
+          ? 'הקוד פג תוקף או אינו תואם. הזינו את הקוד האחרון שקיבלתם או לחצו על ״שליחת קוד חדש״. פרטי העסק נשמרו בעמוד.'
+          : error.status === 429
+            ? 'יותר מדי ניסיונות. המתינו דקה ונסו שוב עם הקוד האחרון.'
+            : 'לא הצלחנו לאמת את הקוד. בדקו את החיבור ונסו שוב, או בקשו קוד חדש. פרטי העסק נשמרו בעמוד.';
+    } finally { confirm.disabled = false; updateResend(); }
   });
 })();

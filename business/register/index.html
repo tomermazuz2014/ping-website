@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f6f4ef">
 <link rel="stylesheet" href="registration.css?v=20261203">
 <script src="service-picker.js?v=20261203" defer></script>
-<script src="registration.js?v=20261203" defer></script>
+<script src="registration.js?v=20261203-otp2" defer></script>
 </head>
 <body>
 <header class="header"><a class="brand" href="/" aria-label="PING, דף הבית">PING<span>.</span></a><a href="https://biz.pingitnow.co/">כבר רשומים? התחברות</a></header>
@@ -45,9 +45,11 @@
 </form>
 <form id="verification" hidden>
 <h2>אימות מספר הטלפון</h2>
-<p>הזינו את הקוד שקיבלתם ב־SMS.</p>
-<label>קוד אימות<input id="code" dir="ltr" required inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}"></label>
+<p>שלחנו SMS למספר <bdi id="verification-phone" dir="ltr"></bdi>.</p>
+<p id="code-help">הקוד תקף ל־5 דקות. הזינו את הקוד האחרון שקיבלתם.</p>
+<label>קוד אימות<input id="code" dir="ltr" required inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}" aria-describedby="code-help status"></label>
 <button id="confirm" type="submit">אימות ויצירת העסק</button>
+<button id="resend" type="button" class="secondary" disabled>שליחת קוד חדש</button>
 <button id="back" type="button" class="secondary">חזרה לפרטים</button>
 </form>
 <div id="success" hidden tabindex="-1">
