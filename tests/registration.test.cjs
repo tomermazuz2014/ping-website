@@ -1,0 +1,161 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {JSDOM} = require('jsdom');
+const {normalizeServices, create} = require('../business/register/service-picker.js');
+const base = path.join(__dirname, '../business/register');
+const categoryId = '11111111-1111-4111-8111-111111111111';
+const catalogId = '22222222-2222-4222-8222-222222222222';
+const businessId = '33333333-3333-4333-8333-333333333333';
+const flush = () => new Promise(resolve => setImmediate(resolve));
+const service = {catalog_id: null, name: 'Custom', price: '125.50', duration_minutes: '45', is_free: false};
+
+test('prices are mandatory, positive and limited to two decimals unless explicitly free', () => {
+  for (const price of ['', '-1', '0', '12.345', 'NaN', 'Infinity', '1e3', '1000000']) {
+    assert.throws(() => normalizeServices([{...service, price}]));
+  }
+  assert.equal(normalizeServices([service])[0].price, 125.5);
+  assert.equal(normalizeServices([{...service, price: '0', is_free: true}])[0].price, 0);
+  assert.throws(() => normalizeServices([{...service, is_free: true}]));
+});
+test('invalid durations, duplicate names, empty or oversized lists are rejected', () => {
+  for (const duration_minutes of ['', '0', '-1', '1.5', '1441']) {
+    assert.throws(() => normalizeServices([{...service, duration_minutes}]));
+  }
+  assert.throws(() => normalizeServices([]));
+  assert.throws(() => normalizeServices([service, {...service, name: ' custom '}]));
+  assert.throws(() => normalizeServices(Array.from({length: 21}, (_, i) => ({...service, name: 'S' + i}))));
+});
+
+async function setup(overrides = {}) {
+  const dom = new JSDOM(fs.readFileSync(path.join(base, 'index.html'), 'utf8'), {
+    url: 'https://www.pingitnow.co/business/register/', runScripts: 'outside-only',
+  });
+  const {window} = dom;
+  const calls = [];
+  window.fetch = async (url, options) => {
+    calls.push({url, options});
+    if (overrides.fetch) {
+      const response = await overrides.fetch(url, options);
+      if (response) return response;
+    }
+    let data;
+    if (url.includes('/business_categories?')) data = [{id: categoryId, title_he: 'ציפורניים'}];
+    else if (url.includes('/service_catalog?')) data = [{id: catalogId, name: 'לק ג׳ל', default_duration_minutes: 60}];
+    else if (url.endsWith('/auth/v1/otp')) data = {};
+    else if (url.endsWith('/auth/v1/verify')) data = {access_token: 'fixture-token'};
+    else if (url.endsWith('/functions/v1/register-business-from-web')) data = {id: businessId, sms: 'accepted'};
+    else throw new Error('Unexpected test request: ' + url);
+    return {ok: true, json: async () => data};
+  };
+  window.eval(fs.readFileSync(path.join(base, 'service-picker.js'), 'utf8'));
+  if (overrides.pickerOnly) {
+    window.document.querySelector('[name=category]').replaceChildren(
+      new window.Option('Choose', ''), new window.Option('Category', categoryId));
+  } else window.eval(fs.readFileSync(path.join(base, 'registration.js'), 'utf8'));
+  await flush();
+  return {dom, window, document: window.document, calls};
+}
+async function selectCategory(ctx) {
+  const field = ctx.document.querySelector('[name=category]');
+  field.value = categoryId;
+  field.dispatchEvent(new ctx.window.Event('change'));
+  await flush();
+}
+function fillDetails(ctx) {
+  for (const [name, value] of Object.entries({
+    owner: 'Fixture Owner', business: 'Fixture Business', address: 'Fixture Street 1',
+    phone: '0500000000', instagram: 'fixture',
+  })) ctx.document.querySelector('[name=' + name + ']').value = value;
+}
+function submit(ctx, id) {
+  ctx.document.querySelector(id).dispatchEvent(new ctx.window.Event('submit', {bubbles: true, cancelable: true}));
+}
+
+test('catalog selection and custom priced services reach registration and preserve the app/SMS flow', async () => {
+  const ctx = await setup();
+  try {
+    const {document, calls} = ctx;
+    assert.equal(document.querySelector('[name=services]'), null);
+    await selectCategory(ctx);
+    assert.ok(calls.some(c => c.url.includes('category_id=eq.' + categoryId)));
+    document.querySelector('#service-catalog input').click();
+    let row = document.querySelector('.service-row');
+    assert.equal(row.querySelector('input[type=number]').value, '');
+    row.querySelector('input[type=number]').value = '125.50';
+    document.querySelector('#add-service').click();
+    row = document.querySelectorAll('.service-row')[1];
+    row.querySelector('input[type=text]').value = 'טיפול מיוחד';
+    const numbers = row.querySelectorAll('input[type=number]');
+    numbers[0].value = '80.99'; numbers[1].value = '45';
+    fillDetails(ctx);
+    submit(ctx, '#registration');
+    await flush();
+    assert.equal(document.querySelector('#verification').hidden, false);
+    document.querySelector('#code').value = '123456';
+    submit(ctx, '#verification');
+    await flush();
+    const sent = JSON.parse(calls.find(c => c.url.endsWith('/register-business-from-web')).options.body);
+    assert.equal(sent.p_services, undefined);
+    assert.deepEqual(sent.p_service_items, [
+      {catalog_id: catalogId, name: 'לק ג׳ל', price: 125.5, duration_minutes: 60, is_free: false},
+      {catalog_id: null, name: 'טיפול מיוחד', price: 80.99, duration_minutes: 45, is_free: false},
+    ]);
+    assert.equal(document.querySelector('#success').hidden, false);
+    assert.equal(document.querySelector('#open-business').getAttribute('href'),
+      'ping-business://business/registration?id=' + businessId);
+    assert.equal(calls.filter(c => c.url.endsWith('/auth/v1/otp')).length, 1);
+  } finally {ctx.dom.window.close();}
+});
+test('a missing price prevents OTP, free requires an explicit checkbox and paid price is retained', async () => {
+  const ctx = await setup();
+  try {
+    await selectCategory(ctx);
+    ctx.document.querySelector('#service-catalog input').click();
+    fillDetails(ctx);
+    submit(ctx, '#registration');
+    await flush();
+    assert.equal(ctx.calls.filter(c => c.url.endsWith('/auth/v1/otp')).length, 0);
+    const price = ctx.document.querySelector('.service-row input[type=number]');
+    const free = ctx.document.querySelector('.free-service input');
+    price.value = '150'; free.click();
+    assert.equal(price.value, '0'); assert.equal(price.disabled, true);
+    free.click();
+    assert.equal(price.value, '150'); assert.equal(price.disabled, false);
+  } finally {ctx.dom.window.close();}
+});
+test('category changes discard prior catalog choices, preserve custom services and ignore stale responses', async () => {
+  const ctx = await setup({pickerOnly: true});
+  try {
+    const {document, window} = ctx;
+    const category = document.querySelector('[name=category]');
+    category.add(new window.Option('Other', 'other'));
+    let resolveFirst;
+    const picker = create({document, category, loadCatalog: id =>
+      id === categoryId ? new Promise(resolve => {resolveFirst = resolve;}) :
+        Promise.resolve([{id: 'other-service', name: 'Other Service', default_duration_minutes: 20}]),
+    });
+    category.value = categoryId; category.dispatchEvent(new window.Event('change'));
+    document.querySelector('#add-service').click();
+    const custom = document.querySelector('.service-row');
+    custom.querySelector('input[type=text]').value = 'Custom';
+    custom.querySelector('input[type=number]').value = '75';
+    category.value = 'other'; category.dispatchEvent(new window.Event('change'));
+    await flush();
+    resolveFirst([{id: catalogId, name: 'Stale Service', default_duration_minutes: 10}]);
+    await flush();
+    assert.equal(document.querySelector('#service-catalog').textContent, 'Other Service');
+    assert.equal(picker.getItems()[0].price, 75);
+  } finally {ctx.dom.window.close();}
+});
+test('catalog errors offer retry and custom services instead of preventing registration', async () => {
+  const ctx = await setup({fetch: async url => url.includes('/service_catalog?') ? {ok: false} : null});
+  try {
+    await selectCategory(ctx);
+    assert.equal(ctx.document.querySelector('#retry-services').hidden, false);
+    assert.equal(ctx.document.querySelector('#add-service').disabled, false);
+    ctx.document.querySelector('#add-service').click();
+    assert.equal(ctx.document.querySelectorAll('.service-row').length, 1);
+  } finally {ctx.dom.window.close();}
+});

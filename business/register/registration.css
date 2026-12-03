@@ -27,5 +27,21 @@ button:disabled{opacity:.55;cursor:wait}
 .secondary{background:transparent;color:var(--dark)}
 #verification label{margin-block:16px}
 #success p{line-height:1.65}
+.services{border:0;padding:0;margin:8px 0 0;min-width:0}
+.services legend{font-size:18px;font-weight:750}
+.help{font-size:13px;line-height:1.6;color:#4f615e;margin:8px 0 12px}
+.service-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.service-option{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;padding:12px;font-weight:500;cursor:pointer;background:#f9faf8;overflow-wrap:anywhere}
+.service-option:has(input:checked){border-color:#2d8f84;background:#e8f7f4}
+.services input[type=checkbox]{appearance:auto;display:inline-block;flex:none;width:19px;height:19px;min-height:0;margin:0;accent-color:#195650}
+.selected-services{display:grid;gap:12px;margin-top:16px}
+.service-row{padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.service-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.service-heading>label{flex:1;min-width:0}
+.remove-service{background:transparent;padding:6px 8px;color:#5c6865;font-size:13px;font-weight:500;flex:none}
+.service-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.free-service{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;margin-top:12px}
+.add-service{margin-top:12px;border:1px dashed #5faea5;width:100%}
+.service-row input:disabled{opacity:.6}
 @media(max-width:740px){main{grid-template-columns:1fr;gap:8px}.intro{padding-block:12px}h1{margin-bottom:12px}}
-@media(max-width:420px){.grid{grid-template-columns:1fr}}
+@media(max-width:420px){.grid,.service-catalog{grid-template-columns:1fr}}

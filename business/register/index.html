@@ -6,8 +6,9 @@
 <title>הרשמת עסק ל־PING</title>
 <meta name="description" content="פתחו את העסק שלכם ב־PING והתחילו לנהל תורים באפליקציית העסקים.">
 <meta name="theme-color" content="#f6f4ef">
-<link rel="stylesheet" href="registration.css">
-<script src="registration.js" defer></script>
+<link rel="stylesheet" href="registration.css?v=20261203">
+<script src="service-picker.js?v=20261203" defer></script>
+<script src="registration.js?v=20261203" defer></script>
 </head>
 <body>
 <header class="header"><a class="brand" href="/" aria-label="PING, דף הבית">PING<span>.</span></a><a href="https://biz.pingitnow.co/">כבר רשומים? התחברות</a></header>
@@ -28,7 +29,16 @@
 <label>אימייל <small>לא חובה</small><input name="email" type="email" dir="ltr" maxlength="254" autocomplete="email"></label>
 <label>אינסטגרם<input name="instagram" required dir="ltr" maxlength="120" placeholder="@yourbusiness"></label>
 <label>קטגוריה<select name="category" required><option value="">טוענים קטגוריות…</option></select></label>
-<label class="wide">שירותים<textarea name="services" required rows="3" maxlength="2200" placeholder="שם שירות בכל שורה"></textarea></label>
+<fieldset class="wide services">
+<legend>השירותים שלכם</legend>
+<p class="help">בחרו את השירותים שהעסק מציע והגדירו מחיר לכל שירות.</p>
+<p id="catalog-status" class="help" role="status">בחרו קטגוריה כדי לראות את השירותים.</p>
+<div id="service-catalog" class="service-catalog"></div>
+<button id="retry-services" type="button" class="secondary" hidden>טעינה מחדש של השירותים</button>
+<div id="selected-services" class="selected-services"></div>
+<button id="add-service" type="button" class="secondary add-service" disabled>+ הוספת שירות אחר</button>
+<p class="help">לא מצאתם שירות? אפשר להוסיף שירות משלכם. ניתן לבחור עד 20 שירותים.</p>
+</fieldset>
 </div>
 <p class="legal">פרטי ההרשמה יישמרו בהתאם ל<a href="/privacy-policy/">מדיניות הפרטיות</a>.</p>
 <button id="send" type="submit" disabled>שליחת קוד אימות</button>
