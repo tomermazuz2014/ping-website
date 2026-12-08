@@ -59,7 +59,7 @@
     campaignVisit = null;
   }
 
-  function showBusiness(id) {
+  function showBusiness(id, visit) {
     clearTimeout(resendTimer);
     document.querySelector('#open-business').href =
       appScheme + '://business/registration?id=' + encodeURIComponent(id);
@@ -67,14 +67,43 @@
     verification.hidden = true;
     success.hidden = false;
     success.focus();
+    if (businessIdPattern.test(visit || '')) void prepareDownloads(id, visit);
   }
 
-  const businessFromSms = new URLSearchParams(location.hash.slice(1)).get('open');
+  async function prepareDownloads(id, visit) {
+    try {
+      const {data} = await call('/functions/v1/ping-campaign-track', {
+        body: {action: 'handoff', business_id: id, visit_id: visit},
+      });
+      if (!data || data.visit_id !== visit || !/^[a-f0-9]{16}$/.test(data.code)) return;
+      const ios = new URL(data.ios_url);
+      const android = new URL(data.android_url);
+      if (ios.protocol !== 'https:' || ios.hostname !== 'apps.apple.com' ||
+          android.protocol !== 'https:' || android.hostname !== 'play.google.com') return;
+      ios.searchParams.set('ct', data.code);
+      ios.searchParams.set('mt', '8');
+      if (data.apple_provider_token) ios.searchParams.set('pt', data.apple_provider_token);
+      android.searchParams.set('referrer', new URLSearchParams({
+        utm_source: 'ping_influencer', utm_campaign: data.code, ping_visit: visit,
+      }).toString());
+      for (const [selector, url] of [['#download-ios', ios], ['#download-android', android]]) {
+        const link = document.querySelector(selector);
+        link.href = url.href;
+        link.onclick = () => { void call('/functions/v1/ping-campaign-track', {
+          body: {action: 'store', visit_id: visit}, keepalive: true,
+        }).catch(() => {}); };
+      }
+      document.querySelector('#open-business').href += '&ping_visit=' + encodeURIComponent(visit);
+    } catch { /* Download and business links stay usable if measurement is unavailable. */ }
+  }
+
+  const completionParams = new URLSearchParams(location.hash.slice(1));
+  const businessFromSms = completionParams.get('open');
   if (businessFromSms && businessIdPattern.test(businessFromSms)) {
     document.querySelector('#success-title').textContent = 'פתיחת העסק ב־PING';
     document.querySelector('#success-message').textContent =
       'פתחו את PING Business והתחברו עם המספר שאימתתם בהרשמה.';
-    showBusiness(businessFromSms);
+    showBusiness(businessFromSms, completionParams.get('ping_visit'));
     return;
   }
 
@@ -90,12 +119,12 @@
       encodeURIComponent(id) + '&order=sort_order,name'),
   });
 
-  async function call(path, {body, token, method = body ? 'POST' : 'GET'} = {}) {
+  async function call(path, {body, token, method = body ? 'POST' : 'GET', keepalive = false} = {}) {
     const headers = {apikey: key};
     if (token) headers.Authorization = 'Bearer ' + token;
     if (body) headers['Content-Type'] = 'application/json';
     const response = await fetch(api + path, {
-      method, headers,
+      method, headers, keepalive,
       body: body ? JSON.stringify(body) : undefined,
       cache: 'no-store',
     });
@@ -283,12 +312,17 @@
       loginEmail = registration.p_email;
       emailLink.hidden = !loginEmail;
       if (!loginEmail) accessToken = undefined;
+      const completedVisit = registration.p_campaign_visit_id;
       registration = undefined;
       clearAttribution();
+      const completedUrl = new URL(location.href);
+      completedUrl.hash = new URLSearchParams({open: id,
+        ...(completedVisit ? {ping_visit: completedVisit} : {})}).toString();
+      history.replaceState(null, '', completedUrl);
       form.reset();
       addressPicker.reset();
       servicePicker.reset();
-      showBusiness(id);
+      showBusiness(id, completedVisit);
       if (sms === 'failed' || sms === 'disabled' || sms === 'limit_reached') {
         status.textContent = 'העסק נוצר. כרגע אי אפשר לשלוח הודעת אישור, אבל אפשר לפתוח את העסק מכאן.';
       }
