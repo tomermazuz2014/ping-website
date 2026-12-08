@@ -22,6 +22,42 @@
     ? 'ping-business-stagingsim-register' : 'ping-business';
   const businessIdPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
   const success = document.querySelector('#success');
+  const attributionKey = 'ping_business_campaign_visit';
+  let campaignVisit = new URLSearchParams(location.search).get('ping_visit');
+  if (!businessIdPattern.test(campaignVisit || '')) campaignVisit = null;
+  if (!campaignVisit) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(attributionKey) || 'null');
+      if (saved && businessIdPattern.test(saved.visit) && saved.expires > Date.now()) {
+        campaignVisit = saved.visit;
+      }
+    } catch { /* Registration also works with browser storage disabled. */ }
+  }
+
+  async function recordFormEvent(event) {
+    if (!campaignVisit) return;
+    const visit = campaignVisit;
+    try {
+      const result = await call('/functions/v1/ping-campaign-track', {
+        body: {action: 'form', event, visit_id: visit},
+      });
+      const expires = Date.parse(result.data?.expires_at);
+      if (campaignVisit === visit && Number.isFinite(expires)) {
+        localStorage.setItem(attributionKey, JSON.stringify({visit, expires}));
+      }
+    } catch { /* Measurement never blocks the registration or SMS flow. */ }
+  }
+
+  function clearAttribution() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(attributionKey) || 'null');
+      if (saved?.visit === campaignVisit) localStorage.removeItem(attributionKey);
+    } catch { /* Storage may be unavailable. */ }
+    const cleanUrl = new URL(location.href);
+    cleanUrl.searchParams.delete('ping_visit');
+    history.replaceState(null, '', cleanUrl);
+    campaignVisit = null;
+  }
 
   function showBusiness(id) {
     clearTimeout(resendTimer);
@@ -43,6 +79,7 @@
   }
 
   const requestId = crypto.randomUUID();
+  void recordFormEvent('view');
   const addressPicker = PingAddressPicker.create({
     document,
     loadConfig: () => call('/functions/v1/registration-maps-config'),
@@ -123,7 +160,8 @@
     if (!/^[A-Za-z0-9._]{1,30}$/.test(instagram)) throw new Error('הזינו שם משתמש או קישור תקין לאינסטגרם.');
     return {p_request_id: requestId, p_owner_name: value('owner'), p_business_name: value('business'),
       p_address: addressPicker.getAddress(), p_phone: phone, p_email: value('email') || null,
-      p_instagram: instagram, p_category_id: value('category'), p_service_items: services};
+      p_instagram: instagram, p_category_id: value('category'), p_service_items: services,
+      ...(campaignVisit ? {p_campaign_visit_id: campaignVisit} : {})};
   }
 
   call('/rest/v1/business_categories?select=id,title_he&is_active=eq.true&order=sort_order,id')
@@ -159,6 +197,7 @@
     status.textContent = '';
     try { registration = details(); }
     catch (error) { status.textContent = error.message; return; }
+    void recordFormEvent('start');
     send.disabled = true;
     try {
       await sendCode();
@@ -226,6 +265,7 @@
       emailLink.hidden = !loginEmail;
       if (!loginEmail) accessToken = undefined;
       registration = undefined;
+      clearAttribution();
       form.reset();
       addressPicker.reset();
       servicePicker.reset();
@@ -244,3 +284,4 @@
     } finally { confirm.disabled = false; updateResend(); }
   });
 })();
+

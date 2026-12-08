@@ -30,9 +30,10 @@ test('invalid durations, duplicate names, empty or oversized lists are rejected'
 
 async function setup(overrides = {}) {
   const dom = new JSDOM(fs.readFileSync(path.join(base, 'index.html'), 'utf8'), {
-    url: 'https://www.pingitnow.co/business/register/', runScripts: 'outside-only',
+    url: overrides.url || 'https://www.pingitnow.co/business/register/', runScripts: 'outside-only',
   });
   const {window} = dom;
+  if (overrides.storedVisit) window.localStorage.setItem('ping_business_campaign_visit', JSON.stringify(overrides.storedVisit));
   if (overrides.google) window.google = overrides.google;
   const calls = [];
   let now = Date.now();
@@ -51,6 +52,7 @@ async function setup(overrides = {}) {
     if (url.includes('/business_categories?')) data = [{id: categoryId, title_he: 'ציפורניים'}];
     else if (url.endsWith('/registration-maps-config')) data = {enabled: false};
     else if (url.includes('/service_catalog?')) data = [{id: catalogId, name: 'לק ג׳ל', default_duration_minutes: 60}];
+    else if (url.endsWith('/ping-campaign-track')) data = {data: {expires_at: new Date(now + 30 * 86400000).toISOString()}};
     else if (url.endsWith('/auth/v1/otp')) data = {};
     else if (url.endsWith('/auth/v1/verify')) data = {access_token: 'fixture-token'};
     else if (url.endsWith('/functions/v1/register-business-from-web')) data = {id: businessId, sms: 'accepted'};
@@ -328,6 +330,60 @@ test('Geoapify address and service prices reach business creation without additi
     assert.equal(body.p_address, selectedAddress);
     assert.equal(body.p_service_items[0].price, 125.5);
     assert.equal(ctx.calls.filter(c => c.url.startsWith('https://api.geoapify.com/')).length, 1);
+    assert.equal(ctx.document.querySelector('#success').hidden, false);
+  } finally {ctx.dom.window.close();}
+});
+
+
+test('influencer visits survive SMS verification and successful registration clears the attribution', async () => {
+  const visit = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const ctx = await setup({url: 'https://www.pingitnow.co/business/register/?ping_visit=' + visit});
+  try {
+    await selectCategory(ctx);
+    ctx.document.querySelector('#service-catalog input').click();
+    ctx.document.querySelector('.service-row input[type=number]').value = '100';
+    fillDetails(ctx);
+    submit(ctx, '#registration');
+    await flush();
+    ctx.document.querySelector('#code').value = '123456';
+    submit(ctx, '#verification');
+    await flush();
+    const payload = JSON.parse(ctx.calls.find(c => c.url.endsWith('/register-business-from-web')).options.body);
+    assert.equal(payload.p_campaign_visit_id, visit);
+    assert.deepEqual(ctx.calls.filter(c => c.url.endsWith('/ping-campaign-track')).map(c => JSON.parse(c.options.body).event), ['view', 'start']);
+    assert.equal(ctx.window.localStorage.getItem('ping_business_campaign_visit'), null);
+    assert.equal(new URL(ctx.window.location.href).searchParams.has('ping_visit'), false);
+    assert.equal(ctx.document.querySelector('#success').hidden, false);
+  } finally {ctx.dom.window.close();}
+});
+
+test('a later valid influencer visit replaces the previous one and expired visits are ignored', async () => {
+  const oldVisit = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const newVisit = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const ctx = await setup({url: 'https://www.pingitnow.co/business/register/?ping_visit=' + newVisit,
+    storedVisit: {visit: oldVisit, expires: Date.now() + 86400000}});
+  try {
+    assert.equal(JSON.parse(ctx.window.localStorage.getItem('ping_business_campaign_visit')).visit, newVisit);
+  } finally {ctx.dom.window.close();}
+  const expired = await setup({storedVisit: {visit: oldVisit, expires: Date.now() - 1000}});
+  try {
+    assert.equal(expired.calls.some(c => c.url.endsWith('/ping-campaign-track')), false);
+  } finally {expired.dom.window.close();}
+});
+
+test('a tracking outage does not interrupt phone verification or business registration', async () => {
+  const ctx = await setup({url: 'https://www.pingitnow.co/business/register/?ping_visit=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    fetch: async url => { if (url.endsWith('/ping-campaign-track')) throw new Error('offline'); }});
+  try {
+    await selectCategory(ctx);
+    ctx.document.querySelector('#service-catalog input').click();
+    ctx.document.querySelector('.service-row input[type=number]').value = '100';
+    fillDetails(ctx);
+    submit(ctx, '#registration');
+    await flush();
+    ctx.document.querySelector('#code').value = '123456';
+    submit(ctx, '#verification');
+    await flush();
     assert.equal(ctx.document.querySelector('#success').hidden, false);
   } finally {ctx.dom.window.close();}
 });
