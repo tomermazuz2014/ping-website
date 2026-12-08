@@ -52,7 +52,15 @@ async function setup(overrides = {}) {
     if (url.includes('/business_categories?')) data = [{id: categoryId, title_he: 'ציפורניים'}];
     else if (url.endsWith('/registration-maps-config')) data = {enabled: false};
     else if (url.includes('/service_catalog?')) data = [{id: catalogId, name: 'לק ג׳ל', default_duration_minutes: 60}];
-    else if (url.endsWith('/ping-campaign-track')) data = {data: {expires_at: new Date(now + 30 * 86400000).toISOString()}};
+    else if (url.endsWith('/ping-campaign-track')) {
+      const body = JSON.parse(options.body);
+      data = {data: body.action === 'handoff' ? {
+        code: '0123456789abcdef', visit_id: body.visit_id,
+        ios_url: 'https://apps.apple.com/app/id6757667186',
+        android_url: 'https://play.google.com/store/apps/details?id=co.pingitnow.businessapp',
+        apple_provider_token: '123456',
+      } : {expires_at: new Date(now + 30 * 86400000).toISOString()}};
+    }
     else if (url.endsWith('/auth/v1/otp')) data = {};
     else if (url.endsWith('/auth/v1/verify')) data = {access_token: 'fixture-token'};
     else if (url.endsWith('/functions/v1/register-business-from-web')) data = {id: businessId, sms: 'accepted'};
@@ -394,10 +402,33 @@ test('influencer visits survive SMS verification and successful registration cle
     await flush();
     const payload = JSON.parse(ctx.calls.find(c => c.url.endsWith('/register-business-from-web')).options.body);
     assert.equal(payload.p_campaign_visit_id, visit);
-    assert.deepEqual(ctx.calls.filter(c => c.url.endsWith('/ping-campaign-track')).map(c => JSON.parse(c.options.body).event), ['view', 'start']);
+    assert.deepEqual(ctx.calls.filter(c => c.url.endsWith('/ping-campaign-track')).map(c => {
+      const body = JSON.parse(c.options.body); return body.event || body.action;
+    }), ['view', 'start', 'handoff']);
     assert.equal(ctx.window.localStorage.getItem('ping_business_campaign_visit'), null);
     assert.equal(new URL(ctx.window.location.href).searchParams.has('ping_visit'), false);
     assert.equal(ctx.document.querySelector('#success').hidden, false);
+    assert.equal(new URLSearchParams(ctx.window.location.hash.slice(1)).get('ping_visit'), visit);
+    const play = new URL(ctx.document.querySelector('#download-android').href);
+    assert.equal(new URLSearchParams(play.searchParams.get('referrer')).get('ping_visit'), visit);
+    assert.equal(new URL(ctx.document.querySelector('#download-ios').href).searchParams.get('ct'), '0123456789abcdef');
+    assert.equal(new URL(ctx.document.querySelector('#open-business').href).searchParams.get('ping_visit'), visit);
+    ctx.document.querySelector('#download-android').dispatchEvent(new ctx.window.MouseEvent('click', {cancelable: true}));
+    await flush();
+    const store = ctx.calls.find(c => c.url.endsWith('/ping-campaign-track') && JSON.parse(c.options.body).action === 'store');
+    assert.equal(store.options.keepalive, true);
+  } finally {ctx.dom.window.close();}
+});
+
+test('SMS and refresh completion links restore attributed downloads without another registration', async () => {
+  const visit = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const ctx = await setup({url: 'https://www.pingitnow.co/business/register/#open=' + businessId + '&ping_visit=' + visit});
+  try {
+    assert.equal(ctx.document.querySelector('#success').hidden, false);
+    assert.equal(ctx.calls.length, 1);
+    assert.equal(JSON.parse(ctx.calls[0].options.body).action, 'handoff');
+    assert.equal(new URL(ctx.document.querySelector('#download-ios').href).searchParams.get('pt'), '123456');
+    assert.equal(new URL(ctx.document.querySelector('#open-business').href).searchParams.get('id'), businessId);
   } finally {ctx.dom.window.close();}
 });
 
