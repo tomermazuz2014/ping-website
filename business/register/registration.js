@@ -152,9 +152,7 @@
     const value = (name) => String(d.get(name) ?? '').trim();
     const digits = value('phone').replace(/[\s()-]/g, '');
     const phone = digits.startsWith('05') ? '+972' + digits.slice(1) : digits;
-    const instagram = value('instagram')
-      .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
-      .replace(/^@/, '').replace(/\/$/, '');
+    const instagram = normalizeInstagram(value('instagram'));
     const services = servicePicker.getItems();
     if (!/^\+9725[0-9]{8}$/.test(phone)) throw new Error('הזינו מספר סלולרי ישראלי תקין.');
     if (!/^[A-Za-z0-9._]{1,30}$/.test(instagram)) throw new Error('הזינו שם משתמש או קישור תקין לאינסטגרם.');
@@ -162,6 +160,27 @@
       p_address: addressPicker.getAddress(), p_phone: phone, p_email: value('email') || null,
       p_instagram: instagram, p_category_id: value('category'), p_service_items: services,
       ...(campaignVisit ? {p_campaign_visit_id: campaignVisit} : {})};
+  }
+
+  function normalizeInstagram(value) {
+    let handle = value.trim().replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
+    if (/^(https?:\/\/|(?:www\.|m\.)?instagram\.com\/)/i.test(handle)) {
+      try {
+        const url = new URL(/^https?:\/\//i.test(handle) ? handle : 'https://' + handle);
+        if (!['instagram.com', 'www.instagram.com', 'm.instagram.com'].includes(url.hostname.toLowerCase())) {
+          throw new Error('invalid_host');
+        }
+        handle = decodeURIComponent(url.pathname).replace(/^\//, '').replace(/\/$/, '');
+        if (handle.startsWith('_u/')) handle = handle.slice(3);
+      } catch {
+        throw new Error('הזינו שם משתמש או קישור לפרופיל אינסטגרם.');
+      }
+    }
+    handle = handle.replace(/^@/, '');
+    if (!/^[A-Za-z0-9._]{1,30}$/.test(handle)) {
+      throw new Error('הזינו שם משתמש או קישור לפרופיל אינסטגרם.');
+    }
+    return handle;
   }
 
   call('/rest/v1/business_categories?select=id,title_he&is_active=eq.true&order=sort_order,id')
