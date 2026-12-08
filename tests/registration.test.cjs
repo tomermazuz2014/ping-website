@@ -88,6 +88,50 @@ function submit(ctx, id) {
   ctx.document.querySelector(id).dispatchEvent(new ctx.window.Event('submit', {bubbles: true, cancelable: true}));
 }
 
+test('Instagram accepts profile sharing URLs, handles and links without a scheme', async () => {
+  const valid = [
+    'fixture.studio', '@fixture.studio',
+    'https://www.instagram.com/fixture.studio/?igsh=' + 'a'.repeat(160),
+    'instagram.com/fixture.studio?igsh=abc',
+    'www.instagram.com/fixture.studio/',
+    'https://m.instagram.com/_u/fixture.studio/#profile',
+    '\u200f@fixture.studio\u200e',
+  ];
+  for (const instagram of valid) {
+    const ctx = await setup();
+    try {
+      await selectCategory(ctx);
+      ctx.document.querySelector('#service-catalog input').click();
+      ctx.document.querySelector('.service-row input[type=number]').value = '125';
+      fillDetails(ctx);
+      ctx.document.querySelector('[name=instagram]').value = instagram;
+      submit(ctx, '#registration'); await flush();
+      assert.equal(ctx.document.querySelector('#verification').hidden, false, instagram);
+      ctx.document.querySelector('#code').value = '123456';
+      submit(ctx, '#verification'); await flush();
+      const sent = JSON.parse(ctx.calls.find(c => c.url.endsWith('/register-business-from-web')).options.body);
+      assert.equal(sent.p_instagram, 'fixture.studio');
+    } finally { ctx.dom.window.close(); }
+  }
+});
+
+test('Instagram rejects other hosts, post links and invalid handles before sending SMS', async () => {
+  for (const instagram of ['https://evil.example/fixture', 'https://instagram.com.evil.example/fixture',
+    'https://www.instagram.com/p/post123/', 'two words', 'a'.repeat(31)]) {
+    const ctx = await setup();
+    try {
+      await selectCategory(ctx);
+      ctx.document.querySelector('#service-catalog input').click();
+      ctx.document.querySelector('.service-row input[type=number]').value = '125';
+      fillDetails(ctx);
+      ctx.document.querySelector('[name=instagram]').value = instagram;
+      submit(ctx, '#registration'); await flush();
+      assert.equal(ctx.calls.filter(c => c.url.endsWith('/otp')).length, 0);
+      assert.match(ctx.document.querySelector('#status').textContent, /אינסטגרם/);
+    } finally { ctx.dom.window.close(); }
+  }
+});
+
 test('catalog selection and custom priced services reach registration and preserve the app/SMS flow', async () => {
   const ctx = await setup();
   try {
