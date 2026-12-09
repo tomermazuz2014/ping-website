@@ -148,6 +148,7 @@
     add.addEventListener('click', () => { if (!add.disabled) choose(null); });
     retry.addEventListener('click', load);
     return {
+      count: () => selected.size,
       getItems: () => normalizeServices(Array.from(selected.values(), row => ({
         catalog_id: row.service?.id || null, name: row.service?.name || row.name.value,
         price: row.price.value, duration_minutes: row.duration.value, is_free: row.free.checked,

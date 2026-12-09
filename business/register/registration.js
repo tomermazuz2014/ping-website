@@ -108,6 +108,18 @@
   }
 
   const requestId = crypto.randomUUID();
+  let codeSentAt = 0;
+  // Registration errors: stage + fixed code + field name only, never values.
+  const errorLog = PingRegistrationErrors.create({
+    send: body => call('/functions/v1/ping-campaign-track', {body, keepalive: true}),
+    storage: localStorage, newId: () => crypto.randomUUID(), getVisit: () => campaignVisit,
+  });
+  errorLog.watchValidation(form, 'form');
+  errorLog.watchValidation(verification, 'code_verify');
+  function fieldError(field, code, run) {
+    try { return run(); }
+    catch (error) { void errorLog.report('form', code, field); throw error; }
+  }
   void recordFormEvent('view');
   const addressPicker = PingAddressPicker.create({
     document,
@@ -161,11 +173,13 @@
     updateResend();
     try {
       await call('/auth/v1/otp', {body: {phone: registration.p_phone, channel: 'sms', create_user: true}});
+      codeSentAt = Date.now();
       resendAt = Date.now() + 60000;
       code.value = '';
       document.querySelector('#verification-phone').textContent = '0' + registration.p_phone.slice(4);
     } catch (error) {
       if (error.status === 429) resendAt = Date.now() + 60000;
+      void errorLog.report('sms_request', PingRegistrationErrors.smsRequestCode(error));
       throw error;
     } finally { sendingCode = false; updateResend(); }
   }
@@ -181,12 +195,18 @@
     const value = (name) => String(d.get(name) ?? '').trim();
     const digits = value('phone').replace(/[\s()-]/g, '');
     const phone = digits.startsWith('05') ? '+972' + digits.slice(1) : digits;
-    const instagram = normalizeInstagram(value('instagram'));
-    const services = servicePicker.getItems();
-    if (!/^\+9725[0-9]{8}$/.test(phone)) throw new Error('הזינו מספר סלולרי ישראלי תקין.');
-    if (!/^[A-Za-z0-9._]{1,30}$/.test(instagram)) throw new Error('הזינו שם משתמש או קישור תקין לאינסטגרם.');
-    return {p_request_id: requestId, p_owner_name: value('owner'), p_business_name: value('business'),
-      p_address: addressPicker.getAddress(), p_phone: phone, p_email: value('email') || null,
+    const instagram = fieldError('instagram', 'invalid_format', () => normalizeInstagram(value('instagram')));
+    const services = fieldError('services', servicePicker.count && servicePicker.count() === 0
+      ? 'missing_field' : 'invalid_value', () => servicePicker.getItems());
+    fieldError('phone', 'invalid_format', () => {
+      if (!/^\+9725[0-9]{8}$/.test(phone)) throw new Error('הזינו מספר סלולרי ישראלי תקין.');
+    });
+    fieldError('instagram', 'invalid_format', () => {
+      if (!/^[A-Za-z0-9._]{1,30}$/.test(instagram)) throw new Error('הזינו שם משתמש או קישור תקין לאינסטגרם.');
+    });
+    const address = fieldError('address', 'invalid_value', () => addressPicker.getAddress());
+    return {p_request_id: requestId, p_attempt_id: errorLog.attemptId, p_owner_name: value('owner'), p_business_name: value('business'),
+      p_address: address, p_phone: phone, p_email: value('email') || null,
       p_instagram: instagram, p_category_id: value('category'), p_service_items: services,
       ...(campaignVisit ? {p_campaign_visit_id: campaignVisit} : {})};
   }
@@ -283,6 +303,7 @@
     if (confirm.disabled || sendingCode || !registration) return;
     const enteredCode = normalizedCode(code.value);
     if (!accessToken && !/^[0-9]{6}$/.test(enteredCode)) {
+      void errorLog.report('code_verify', 'invalid_format', 'code');
       status.textContent = 'הזינו קוד בן 6 ספרות.';
       code.focus();
       return;
@@ -290,6 +311,7 @@
     confirm.disabled = true;
     updateResend();
     status.textContent = '';
+    let step = accessToken ? 'business_create' : 'code_verify';
     try {
       if (!accessToken) {
         const session = await call('/auth/v1/verify', {
@@ -303,12 +325,14 @@
         back.hidden = true;
         resend.hidden = true;
       }
+      step = 'business_create';
       const {id, sms} = await call('/functions/v1/register-business-from-web', {
         body: registration, token: accessToken,
       });
       if (typeof id !== 'string' || !businessIdPattern.test(id)) {
         throw new Error('missing_business');
       }
+      errorLog.finished();
       loginEmail = registration.p_email;
       emailLink.hidden = !loginEmail;
       if (!loginEmail) accessToken = undefined;
@@ -327,6 +351,9 @@
         status.textContent = 'העסק נוצר. כרגע אי אפשר לשלוח הודעת אישור, אבל אפשר לפתוח את העסק מכאן.';
       }
     } catch (error) {
+      void errorLog.report(step, step === 'code_verify'
+        ? PingRegistrationErrors.verifyCode(error, codeSentAt, Date.now())
+        : PingRegistrationErrors.createCode(error));
       status.textContent = accessToken
         ? 'המספר אומת, אבל העסק עדיין לא נוצר. לחצו שוב כדי לנסות.'
         : error.code === 'otp_expired'
