@@ -72,7 +72,10 @@ async function setup(overrides = {}) {
   if (overrides.pickerOnly) {
     window.document.querySelector('[name=category]').replaceChildren(
       new window.Option('Choose', ''), new window.Option('Category', categoryId));
-  } else window.eval(fs.readFileSync(path.join(base, 'registration.js'), 'utf8'));
+  } else {
+    window.eval(fs.readFileSync(path.join(base, 'registration-errors.js'), 'utf8'));
+    window.eval(fs.readFileSync(path.join(base, 'registration.js'), 'utf8'));
+  }
   await flush();
   return {dom, window, document: window.document, calls, advance: ms => {
     now += ms;
