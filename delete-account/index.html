@@ -128,6 +128,15 @@ h1,h2,h3{line-height:1.12;font-weight:800;text-wrap:balance}
 .ft-col a:hover{color:var(--tiffany-deep);text-decoration:underline;text-underline-offset:4px}
 .ft-bottom{border-top:1px solid rgba(14,26,26,.18);padding-top:22px;display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap;
   color:rgba(14,26,26,.6);font-size:13.5px}
+.badge{display:inline-flex;align-items:center;height:48px;transition:transform .25s}
+.badge:hover{transform:translateY(-2px)}
+.badge img{display:block;width:auto;height:48px;max-width:none}
+/* Google's file carries its own clear space: 72px high shows a 48px badge */
+.badge.play img{height:72px;margin:-12px}
+.stores .badge.play{margin-inline:2px}
+/* the two store badges stay side by side, the browser button follows */
+.stores .store.live{order:1}
+.ft-marks{font-size:12px;opacity:.8}
 .ft .stores{margin-top:4px}
 .ft .store{background:var(--white);box-shadow:0 10px 24px -14px rgba(14,26,26,.3)}
 .ft-bottom{border-top:1px solid rgba(14,26,26,.18);padding-top:22px;display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap;
@@ -238,8 +247,8 @@ h1,h2,h3{line-height:1.12;font-weight:800;text-wrap:balance}
         <p>התור הבא שלך. בדיוק כשנוח לך.</p>
         <div class="stores">
           <a class="store live" href="https://app2.pingitnow.co/" target="_blank" rel="noopener"><span><small><i class="live-dot"></i>זמין עכשיו</small><b>PING בדפדפן</b></span></a>
-          <a class="store" href="../#download"><span><small>בקרוב ב־</small><b>App Store</b></span></a>
-          <a class="store" href="../#download"><span><small>בקרוב ב־</small><b>Google Play</b></span></a>
+          <a class="badge" href="https://apps.apple.com/il/app/ping/id6757672062?l=he" target="_blank" rel="noopener"><img src="../img/badges/app-store-he.svg" width="139" height="48" alt="להורדה מ־App Store: PING"></a>
+          <a class="badge play" href="https://play.google.com/store/apps/details?id=co.pingitnow.client&amp;hl=he" target="_blank" rel="noopener"><img src="../img/badges/google-play-he.png" width="185" height="72" alt="להורדה מ־Google Play: PING"></a>
         </div>
       </div>
       <div class="ft-col">
@@ -273,6 +282,7 @@ h1,h2,h3{line-height:1.12;font-weight:800;text-wrap:balance}
     </div>
     <div class="ft-bottom">
       <span>© 2026 PING. כל הזכויות שמורות.</span>
+      <span class="ft-marks">Google Play והלוגו של Google Play הם סימנים מסחריים של Google LLC. Apple והלוגו של Apple הם סימנים מסחריים של Apple Inc.</span>
       <span>אתר תדמית · חלק מהתוכן להמחשה</span>
     </div>
   </div>
