@@ -31,7 +31,11 @@ button:disabled{opacity:.55;cursor:wait}
 .open-app-button span{flex:none;font-size:1.25em}
 .open-app-button:hover{background:#6fcdc4}
 #success .app-download{font-size:15px;text-align:center;margin:20px 0 22px}
-.app-download a{display:inline-block;font-weight:650;white-space:nowrap}
+.app-badges{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px}
+.app-badges a{display:block;line-height:0}
+.app-badges img{height:48px;width:auto}
+.app-badges img.play{height:72px;margin:-12px}
+.app-marks{font-size:11.5px;text-align:center;color:#4f615e}
 .browser-alternative{display:block;text-align:center;font-size:15px;padding:10px;color:#4f615e}
 .services{border:0;padding:0;margin:8px 0 0;min-width:0}
 .services legend{font-size:18px;font-weight:750}
