@@ -97,7 +97,7 @@
   <main>
     <article>
       <h1>מדיניות פרטיות</h1>
-      <p>עדכון אחרון: 22.12.2026</p>
+      <p>עדכון אחרון: 27.12.2026</p>
       <p class="lang-note" dir="ltr" style="text-align:left"><a href="#en">English version below</a> &middot; <span dir="rtl">גרסה באנגלית בהמשך העמוד</span></p>
       <p>מדיניות פרטיות זו מתארת כיצד פינג ניהול דיגיטלי בע&quot;מ (Ping digital management LTD</p>
       <p>, ח.פ 517290961 – להלן &quot;פינג&quot; או &quot;אנחנו&quot;) נוהגת במידע אישי (&quot;המידע&quot;) הנאסף במסגרת השירותים הדיגיטליים שלה (&quot;השירותים&quot;), ובפרט מערכת Ping לניהול יומן, קביעת תורים וניהול לקוחות.</p>
@@ -153,6 +153,7 @@
         <li>שותפים עסקיים: בכפוף להסכמה ובמטרה לספק שירותים משלימים או אינטגרציות.</li>
         <li>אירועי מיזוג/רכישה: במקרה של שינוי בבעלות או מבנה החברה - בכפוף להודעה ולחובות סודיות.</li>
         <li>ספקי בינה מלאכותית (Anthropic ו-ElevenLabs), כשמשתמשים ב-Ping AI (ראו סעיף 8ג).</li>
+        <li>Meta (WhatsApp ו-Instagram), כשעסק מחבר את חשבונו (ראו סעיף 8ד).</li>
       <li>פינג אינה מוכרת את המידע האישי שלך לאף גורם.</li>
       <li>כל גורם שלישי שפינג משתפת עמו מידע אישי של משתמשים נדרש להגן עליו ברמה זהה או שווה לזו המפורטת במדיניות זו.</li>
       </ul>
@@ -261,6 +262,32 @@
       <p>השימוש ב-Ping AI הוא רשות, ואפשר לקבוע ולנהל תורים בפינג גם בלעדיו. אפשר להפסיק להשתמש בו בכל עת.</p>
       <p>בגרסאות האפליקציה המעודכנות, לפני השימוש הראשון ב-Ping AI מוצג מה נשלח ולאילו ספקים, ונדרש אישור מפורש. אפשר לבטל את ההסכמה בכל עת תחת "Ping AI ושיתוף מידע": בפרופיל באפליקציית הלקוחות, ובמסך "עוד" באפליקציה לעסקים. אחרי ביטול העוזר אינו שולח מידע לספקים. הביטול אינו מוחק מידע שכבר נשלח אליהם או שיחות שמורות.</p>
       
+      <h2 id="meta-messaging">8ד. חיבור WhatsApp Business ו-Instagram</h2>
+      <p>עסק יכול לחבר לפינג את מספר ה-WhatsApp Business ואת חשבון האינסטגרם העסקי שלו, כדי לקרוא ולענות להודעות של לקוחותיו
+      מתוך פינג לעסקים. החיבור הוא בבחירת העסק, ונעשה דרך ממשקי ה-API הרשמיים של Meta.</p>
+      <h3>איזה מידע נשמר</h3>
+      <ul>
+        <li>פרטי החשבון שחובר: מזהים, שם החשבון ומספר הטלפון העסקי.</li>
+        <li>של מי שכותב לעסק: שם או שם משתמש, מזהה ב-Meta, ומספר טלפון (ב-WhatsApp).</li>
+        <li>תוכן ההודעות, מועדיהן וסטטוס המסירה.</li>
+        <li>תמונות, הקלטות, סרטונים ומסמכים אינם נשמרים בפינג: הם נמשכים מ-Meta כשפותחים אותם.</li>
+        <li>אסימוני הגישה של Meta נשמרים מוצפנים ואינם מגיעים לאפליקציה.</li>
+      </ul>
+      <h3>שימוש</h3>
+      <p>המידע מוצג רק לצוות של אותו עסק ומשמש למענה ללקוחות, לקביעת תורים ולתזכורות. תזכורות ותבניות הודעה נשלחות בוואטסאפ
+      רק ללקוחות שכבר כתבו לעסק והסכימו לקבל ממנו הודעות. כתיבת ״הסר״ מפסיקה את ההודעות היזומות והאוטומטיות.</p>
+      <h3>מענה אוטומטי</h3>
+      <p>כשהעסק מפעיל את העוזרת האוטומטית, נשלחים לספק הבינה המלאכותית Anthropic: עד 20 ההודעות האחרונות בשיחה, שם הפונה,
+      התורים שנקבעו באותה שיחה, פרטי העסק, השירותים, המחירים, שעות הפעילות והנחיות העסק. מספר הטלפון אינו נשלח בפרטים אלה
+      (אלא אם הפונה כתב אותו בהודעה). העוזרת מזדהה כאוטומטית, ואפשר לבקש נציג בכל שלב. לעיבוד אצל Anthropic ראו סעיף 8ג.
+      המידע אינו משמש את פינג לאימון מודלים.</p>
+      <h3>ניתוק ומחיקה</h3>
+      <ul>
+        <li>ניתוק הערוץ בפינג, או הסרת פינג בהגדרות Meta, מוחקים את אסימון הגישה. היסטוריית השיחות נשארת אצל העסק.</li>
+        <li>בקשת מחיקת נתונים דרך Meta מוחקת את החיבור ואת כל השיחות וההודעות שלו. תורים שכבר נקבעו נשארים ביומן העסק.</li>
+        <li>מי שכתב לעסק ומבקש למחוק את הודעותיו יכול לפנות לעסק או ל-support@pingitnow.co.</li>
+        <li>ביטול שליחה של הודעה באינסטגרם מוחק את תוכנה גם בפינג.</li>
+      </ul>
       <h2>9. שימוש בממשקי Google וביומן Google</h2>
       <p>בעלי עסקים, אנשי צוות ולקוחות יכולים לחבר את יומן Google שלהם לפינג. החיבור הוא רשות, נעשה בהסכמה מפורשת במסך ההרשאות של Google, וניתן לביטול בכל עת. בעת החיבור בוחרים יומן אחד בחשבון Google שאליו פינג תכתוב. הסבר מפורט על החיבור: <a href="https://www.pingitnow.co/google-calendar/">עמוד חיבור יומן Google</a>.</p>
       <ul>
@@ -293,7 +320,7 @@
 
       <section id="en" lang="en">
       <h1>Privacy Policy</h1>
-      <p>Last updated: 22.12.2026</p>
+      <p>Last updated: 27.12.2026</p>
       <p><em>The Hebrew version above is the binding original. This English translation is provided for convenience; in the event of any discrepancy, the Hebrew version prevails.</em></p>
       <p>This Privacy Policy describes how Ping Digital Management Ltd. (company no. 517290961 &mdash; "Ping" or "we") handles personal information ("the Information") collected through its digital services ("the Services"), and in particular the Ping system for calendar management, appointment booking and client management.</p>
       <p>This policy applies to the following people ("data subjects"):</p>
@@ -351,6 +378,7 @@
         <li>Business partners: subject to consent and for the purpose of providing complementary services or integrations.</li>
         <li>Merger or acquisition events: in the event of a change in ownership or company structure &mdash; subject to notice and confidentiality obligations.</li>
         <li>Artificial intelligence providers (Anthropic and ElevenLabs), when you use Ping AI (see section 8C).</li>
+        <li>Meta (WhatsApp and Instagram), when a business connects its account (see section 8D).</li>
       <li>Ping does not sell your personal information to anyone.</li>
       <li>Any third party with which Ping shares users' personal information is required to protect it to the same or an equal standard as described in this policy.</li>
       </ul>
@@ -464,6 +492,37 @@
       <p>Using Ping AI is optional, and you can book and manage appointments in Ping without it. You can stop using it at any time.</p>
       <p>In updated app versions, before you first use Ping AI you are shown what is sent and to which providers, and your explicit agreement is required. You can withdraw it at any time under "Ping AI and data sharing": in Profile in the customer app, and under More in the business app. After you withdraw, the assistant sends nothing to the providers. Withdrawing does not delete information already sent to them or your saved conversations.</p>
       
+      <h2 id="meta-messaging-en">8D. Connecting WhatsApp Business and Instagram</h2>
+      <p>A business may connect its WhatsApp Business number and Instagram professional account to Ping, to read and answer its
+      customers' messages from Ping Business. Connecting is the business's choice and uses Meta's official APIs.</p>
+      <h3>What is kept</h3>
+      <ul>
+        <li>Details of the connected account: identifiers, account name and business phone number.</li>
+        <li>About a person who writes to the business: name or username, Meta identifier, and phone number (WhatsApp).</li>
+        <li>Message content, times and delivery status.</li>
+        <li>Pictures, voice messages, videos and documents are not stored by Ping: they are fetched from Meta when opened.</li>
+        <li>Meta access tokens are stored encrypted and never reach the app.</li>
+      </ul>
+      <h3>Use</h3>
+      <p>The information is shown only to that business's team and is used to answer customers, book appointments and send
+      reminders. Reminders and message templates are sent on WhatsApp only to customers who already wrote to the business and
+      agreed to receive its messages. Writing "stop" ends proactive and automated messages.</p>
+      <h3>Automated replies</h3>
+      <p>When the business turns on the automated assistant, the following is sent to the AI provider Anthropic: up to the last
+      20 messages of the conversation, the sender's name, the appointments made in that conversation, and the business's
+      details, services, prices, opening hours and instructions. The phone number is not sent among these details (unless the
+      person wrote it in a message). The assistant says it is automated, and a person can be asked for at any time. For
+      processing at Anthropic see section 8C. Ping does not use this information to train models.</p>
+      <h3>Disconnecting and deletion</h3>
+      <ul>
+        <li>Disconnecting the channel in Ping, or removing Ping in Meta's settings, deletes the access token. The conversation
+        history stays with the business.</li>
+        <li>A data deletion request through Meta deletes the connection with all its conversations and messages. Appointments
+        already booked stay in the business's calendar.</li>
+        <li>A person who wrote to a business and wants their messages deleted can contact the business or
+        support@pingitnow.co.</li>
+        <li>Unsending an Instagram message deletes its content in Ping too.</li>
+      </ul>
       <h2>9. Use of Google APIs and Google Calendar</h2>
       <p>Business owners, staff members and customers may connect their Google Calendar to Ping. The connection is optional, is made with explicit consent on the Google permissions screen, and can be revoked at any time. When connecting, you choose one calendar in your Google account for Ping to write to. A detailed description of the connection: <a href="https://www.pingitnow.co/google-calendar/">Google Calendar connection page</a>.</p>
       <ul>
