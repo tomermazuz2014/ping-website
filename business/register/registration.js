@@ -34,6 +34,9 @@
     } catch { /* Registration also works with browser storage disabled. */ }
   }
 
+  const referralCode = value => String(value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16);
+  form.elements.referral.value = referralCode(new URLSearchParams(location.search).get('ref'));
+
   async function recordFormEvent(event) {
     if (!campaignVisit) return;
     const visit = campaignVisit;
@@ -208,7 +211,9 @@
     return {p_request_id: requestId, p_attempt_id: errorLog.attemptId, p_owner_name: value('owner'), p_business_name: value('business'),
       p_address: address, p_phone: phone, p_email: value('email') || null,
       p_instagram: instagram, p_category_id: value('category'), p_service_items: services,
-      ...(campaignVisit ? {p_campaign_visit_id: campaignVisit} : {})};
+      ...(campaignVisit ? {p_campaign_visit_id: campaignVisit} : {}),
+      ...(referralCode(form.elements.referral.value)
+        ? {p_referral_code: referralCode(form.elements.referral.value)} : {})};
   }
 
   function normalizeInstagram(value) {
@@ -326,7 +331,7 @@
         resend.hidden = true;
       }
       step = 'business_create';
-      const {id, sms} = await call('/functions/v1/register-business-from-web', {
+      const {id, sms, referral} = await call('/functions/v1/register-business-from-web', {
         body: registration, token: accessToken,
       });
       if (typeof id !== 'string' || !businessIdPattern.test(id)) {
@@ -349,6 +354,9 @@
       showBusiness(id, completedVisit);
       if (sms === 'failed' || sms === 'disabled' || sms === 'limit_reached') {
         status.textContent = 'העסק נוצר. כרגע אי אפשר לשלוח הודעת אישור, אבל אפשר לפתוח את העסק מכאן.';
+      }
+      if (referral === 'invalid_code') {
+        status.textContent = (status.textContent ? status.textContent + ' ' : 'העסק נוצר. ') + 'קוד ההפניה לא זוהה.';
       }
     } catch (error) {
       void errorLog.report(step, step === 'code_verify'

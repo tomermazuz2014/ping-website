@@ -465,3 +465,22 @@ test('a tracking outage does not interrupt phone verification or business regist
     assert.equal(ctx.document.querySelector('#success').hidden, false);
   } finally {ctx.dom.window.close();}
 });
+
+test('a referral code from the link is sent once, normalised, and omitted when empty', async () => {
+  for (const [query, expected] of [['?ref=noa10', 'NOA10'], ['', undefined]]) {
+    const ctx = await setup({url: 'https://www.pingitnow.co/business/register/' + query});
+    try {
+      await selectCategory(ctx);
+      ctx.document.querySelector('#service-catalog input').click();
+      ctx.document.querySelector('.service-row input[type=number]').value = '100';
+      fillDetails(ctx);
+      submit(ctx, '#registration');
+      await flush();
+      ctx.document.querySelector('#code').value = '123456';
+      submit(ctx, '#verification');
+      await flush();
+      const payload = JSON.parse(ctx.calls.find(c => c.url.endsWith('/register-business-from-web')).options.body);
+      assert.equal(payload.p_referral_code, expected);
+    } finally {ctx.dom.window.close();}
+  }
+});
